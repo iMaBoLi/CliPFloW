@@ -158,11 +158,16 @@ public partial class MainWindow : ThemedWindow
     {
         var selected = Selected;
         var single = selected.Count == 1 ? selected[0] : null;
-        var image = single?.Kind == ClipKind.Image ? PasteService.LoadImage(single, 0) : null;
+        var image = single?.Kind switch
+        {
+            ClipKind.Image => PasteService.LoadImage(single, 0),
+            ClipKind.File => FilePreview.Image(single.Files),
+            _ => null
+        };
         PreviewImage.Source = image;
         PreviewImageHost.Visibility = image != null ? Visibility.Visible : Visibility.Collapsed;
         PreviewText.Visibility = image != null ? Visibility.Collapsed : Visibility.Visible;
-        PreviewText.Text = single?.Text ?? (selected.Count > 1 ? $"{selected.Count} مورد انتخاب شده" : "یک مورد را انتخاب کنید.");
+        PreviewText.Text = (single?.Kind == ClipKind.File ? FilePreview.Describe(single.Files) : single?.Text) ?? (selected.Count > 1 ? $"{selected.Count} مورد انتخاب شده" : "یک مورد را انتخاب کنید.");
         PreviewText.FontFamily = (System.Windows.Media.FontFamily)FindResource(single?.Kind == ClipKind.Code ? "CodeFont" : "UiFont");
         PreviewText.FlowDirection = single != null && single.Kind is not ClipKind.Text ? System.Windows.FlowDirection.LeftToRight : System.Windows.FlowDirection.RightToLeft;
         PreviewMeta.Text = single == null ? "" :
