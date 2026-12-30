@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="320" viewBox="0 0 880 320" role="img" aria-label="ClipFlow collects copied items into a searchable history">
+<style>
+.t{font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+.card{animation:in 9s cubic-bezier(.2,.8,.2,1) infinite both}
+.c0{animation-delay:0.3s}.c1{animation-delay:1.0s}.c2{animation-delay:1.7s}.c3{animation-delay:2.4s}
+@keyframes in{0%{opacity:0;transform:translateX(40px)}7%,88%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+.pick{animation:pick 9s cubic-bezier(.4,0,.2,1) infinite both}
+@keyframes pick{0%,40%{opacity:0;transform:none}44%,52%{opacity:1;transform:none}57%,65%{opacity:1;transform:translateY(54px)}70%,86%{opacity:1;transform:translateY(108px)}92%,100%{opacity:0;transform:translateY(108px)}}
+.key{animation:press 9s ease-out infinite both}
+.k1{animation-delay:.12s}.k2{animation-delay:.24s}
+@keyframes press{0%,34%{transform:none}37%{transform:translateY(4px)}41%,100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.card,.key,.pick{animation:none}}
+</style>
+<rect width="880" height="320" rx="18" fill="#0E1C1D"/>
+<text x="40" y="112" class="t" fill="#E6FFFA" font-size="54" font-weight="700">ClipFlow</text>
+<text x="40" y="150" class="t" fill="#9DB8B6" font-size="18">Everything you copy,</text>
+<text x="40" y="176" class="t" fill="#9DB8B6" font-size="18">one shortcut away.</text>
+<g class="key k0"><rect x="40" y="232" width="62" height="40" rx="8" fill="#1F3738" stroke="#2DD4BF"/><text x="71.0" y="257" class="t" fill="#E6FFFA" font-size="14" text-anchor="middle">Ctrl</text></g>
+<g class="key k1"><rect x="112" y="232" width="70" height="40" rx="8" fill="#1F3738" stroke="#2DD4BF"/><text x="147.0" y="257" class="t" fill="#E6FFFA" font-size="14" text-anchor="middle">Shift</text></g>
+<g class="key k2"><rect x="192" y="232" width="42" height="40" rx="8" fill="#1F3738" stroke="#2DD4BF"/><text x="213.0" y="257" class="t" fill="#E6FFFA" font-size="14" text-anchor="middle">V</text></g>
+<rect x="436" y="24" width="428" height="276" rx="16" fill="#122324" stroke="#2C4A4B"/>
+<rect x="452" y="38" width="396" height="36" rx="10" fill="#162A2B" stroke="#2DD4BF"/>
+<circle cx="472" cy="55" r="6" fill="none" stroke="#9DB8B6" stroke-width="2"/><path d="M477 60l5 5" stroke="#9DB8B6" stroke-width="2"/>
+<text x="492" y="61" class="t" fill="#9DB8B6" font-size="13">Search history</text>
+<g class="card c0"><rect x="452" y="86" width="396" height="46" rx="10" fill="#162A2B" stroke="#2C4A4B"/><rect x="464" y="97" width="6" height="24" rx="3" fill="#2DD4BF"/><text x="482" y="106" class="t" fill="#E6FFFA" font-size="14">https://github.com/iMaBoLi/CliPFloW</text><text x="482" y="123" class="t" fill="#9DB8B6" font-size="11">Link</text></g>
+<g class="card c1"><rect x="452" y="140" width="396" height="46" rx="10" fill="#162A2B" stroke="#2C4A4B"/><rect x="464" y="151" width="6" height="24" rx="3" fill="#FB923C"/><text x="482" y="160" class="t" fill="#E6FFFA" font-size="14">git push origin main</text><text x="482" y="177" class="t" fill="#9DB8B6" font-size="11">Code</text></g>
+<g class="card c2"><rect x="452" y="194" width="396" height="46" rx="10" fill="#162A2B" stroke="#2C4A4B"/><rect x="464" y="205" width="6" height="24" rx="3" fill="#60A5FA"/><text x="482" y="214" class="t" fill="#E6FFFA" font-size="14">hello@example.com</text><text x="482" y="231" class="t" fill="#9DB8B6" font-size="11">Email</text></g>
+<g class="card c3"><rect x="452" y="248" width="396" height="46" rx="10" fill="#162A2B" stroke="#2C4A4B"/><rect x="464" y="259" width="6" height="24" rx="3" fill="#A78BFA"/><text x="482" y="268" class="t" fill="#E6FFFA" font-size="14">Meeting moved to 3 pm</text><text x="482" y="285" class="t" fill="#9DB8B6" font-size="11">Text</text></g>
+<g class="pick"><rect x="452" y="86" width="396" height="46" rx="10" fill="none" stroke="#2DD4BF" stroke-width="2"/></g>
+</svg>
