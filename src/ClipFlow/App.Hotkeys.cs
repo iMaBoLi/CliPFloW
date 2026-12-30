@@ -1,0 +1,41 @@
+using ClipFlow.Services;
+
+namespace ClipFlow;
+
+public partial class App
+{
+    public HotkeyService? Hotkeys { get; private set; }
+
+    private void InitHotkeys()
+    {
+        Hotkeys = new HotkeyService();
+        Hotkeys.Pressed += OnHotkey;
+        var failed = Hotkeys.Register();
+        if (failed.Count > 0) Log(new InvalidOperationException("Hotkeys in use: " + string.Join(", ", failed)));
+    }
+
+    private async void OnHotkey(string id)
+    {
+        var target = Native.GetForegroundWindow();
+        if (id == "panel") ShowPanel(target);
+        else if (id == "history") ShowMain();
+        else if (id == "pause") TogglePause();
+        else if (id == "next") await PasteQueue.PasteNextAsync(target);
+        else if (id.StartsWith("quick") && int.TryParse(id[5..], out var slot))
+        {
+            // An assigned item wins; otherwise the nth pinned item.
+            var item = Db.Items.FirstOrDefault(i => i.QuickSlot == slot)
+                       ?? Db.Items.Where(i => i.Pinned).Skip(slot - 1).FirstOrDefault();
+            if (item != null) await PasteService.PasteAsync(item, target);
+        }
+    }
+
+    private void ShowPanel(IntPtr target) => ShowMain();
+
+    public void TogglePause()
+    {
+        Settings.Paused = !Settings.Paused;
+        Settings.Save();
+        // [pause-changed]
+    }
+}

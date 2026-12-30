@@ -45,6 +45,7 @@ public partial class App : System.Windows.Application
     protected override void OnExit(ExitEventArgs e)
     {
         Monitor?.Dispose();
+        Hotkeys?.Dispose();
         // [exit]
         if (Db != null)
         {
