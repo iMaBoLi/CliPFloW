@@ -74,6 +74,7 @@ public sealed partial class SettingsWindow : ThemedWindow
         keys.Children.Add(Ui.Text("روی کادر کلیک کنید و ترکیب کلید را فشار دهید. Backspace میانبر را خاموش می‌کند.", 12, "Muted"));
         foreach (var definition in HotkeyService.Definitions) Hotkey(keys, definition);
 
+        DataTab(Tab("\uEDA2", "داده‌ها"));
         // [settings-extra]
 
         var buttons = new WrapPanel { Margin = new Thickness(10) };

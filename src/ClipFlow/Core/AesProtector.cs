@@ -11,6 +11,10 @@ public sealed class AesProtector : IProtector
 
     private AesProtector(byte[] key) => _key = key;
 
+    /// <summary>Key from a password, for backup files that must open on another computer.</summary>
+    public static AesProtector FromPassword(string password, byte[] salt) =>
+        new(Rfc2898DeriveBytes.Pbkdf2(password, salt, 600_000, HashAlgorithmName.SHA256, 32));
+
     public static AesProtector Open(string directory)
     {
         var path = Path.Combine(directory, "key.bin");

@@ -8,7 +8,7 @@ namespace ClipFlow.Core;
 /// so they stay instant and keep working when the content on disk is encrypted.
 /// Used from the UI thread only.
 /// </summary>
-public sealed class Database : IDisposable
+public sealed partial class Database : IDisposable
 {
     private readonly AppSettings _settings;
     private SqliteConnection _db = null!;
@@ -265,6 +265,7 @@ public sealed class Database : IDisposable
     {
         var list = new List<ClipTemplate>();
         using var command = Command("SELECT id,title,body FROM templates ORDER BY title");
+        command.Transaction = _transaction;
         using var r = command.ExecuteReader();
         while (r.Read())
         {
