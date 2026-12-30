@@ -38,6 +38,9 @@ public partial class App : System.Windows.Application
         Db = new Database(Settings, new PlainProtector());
         Db.Trim();
         Monitor = new Services.ClipboardMonitor();
+        Services.ForegroundTracker.Start();
+        InitHotkeys();
+        InitTray();
         if (!e.Args.Contains("--minimized")) ShowMain();
         // [after-main]
     }
