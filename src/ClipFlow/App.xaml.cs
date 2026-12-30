@@ -78,7 +78,10 @@ public partial class App : System.Windows.Application
     private static string LogDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClipFlow");
 
-    public static void ClearLog() => File.Delete(Path.Combine(LogDirectory, "error.log"));
+    public static void ClearLog()
+    {
+        if (Directory.Exists(LogDirectory)) File.Delete(Path.Combine(LogDirectory, "error.log"));
+    }
 
     public static void Log(Exception ex)
     {
