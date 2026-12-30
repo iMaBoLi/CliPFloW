@@ -292,7 +292,19 @@ public sealed class Database : IDisposable
     public void Count(string column)
     {
         var name = column == "pastes" ? "pastes" : "copies";
-        Run($"INSERT INTO stats(day,{name}) VALUES($a,1) ON CONFLICT(day) DO UPDATE SET {name}={name}+1", DateTime.Now.ToString("yyyy-MM-dd"));
+        Run($"INSERT INTO stats(day,{name}) VALUES($a,1) ON CONFLICT(day) DO UPDATE SET {name}={name}+1", DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    public sealed record DayStats(DateTime Day, int Copies, int Pastes);
+
+    public List<DayStats> Stats()
+    {
+        var list = new List<DayStats>();
+        using var command = Command("SELECT day,copies,pastes FROM stats");
+        using var r = command.ExecuteReader();
+        while (r.Read())
+            list.Add(new DayStats(DateTime.ParseExact(r.GetString(0), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), r.GetInt32(1), r.GetInt32(2)));
+        return list;
     }
 
     /// <summary>Keeps a consistent copy used if the main file is ever damaged.</summary>
