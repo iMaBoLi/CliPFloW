@@ -59,6 +59,17 @@ public sealed partial class SettingsWindow : ThemedWindow
         privacy.Children.Add(excluded);
         _apply.Add(() => _settings.ExcludedApps = excluded.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList());
 
+        Check(privacy, "رمزگذاری اطلاعات ذخیره‌شده (AES-256، وابسته به حساب ویندوز شما)", _settings.Encrypt, v =>
+        {
+            try { App.Db.SetEncryption(v); }
+            catch (Exception ex)
+            {
+                App.Log(ex);
+                Dialogs.Info("تغییر رمزگذاری ناموفق بود؛ داده‌ها دست‌نخورده ماندند.", this);
+            }
+        });
+        privacy.Children.Add(Ui.Text("اگر حساب ویندوز حذف شود، داده‌های رمزشده قابل بازیابی نیستند.", 12, "Muted"));
+
         var keys = Tab("\uE765", "میانبرها");
         keys.Children.Add(Ui.Text("روی کادر کلیک کنید و ترکیب کلید را فشار دهید. Backspace میانبر را خاموش می‌کند.", 12, "Muted"));
         foreach (var definition in HotkeyService.Definitions) Hotkey(keys, definition);

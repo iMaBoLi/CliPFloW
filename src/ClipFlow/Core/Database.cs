@@ -28,6 +28,10 @@ public sealed class Database : IDisposable
         Protector = protector;
         Directory.CreateDirectory(ImageDirectory);
         OpenWithRecovery();
+        // The database records its own format, so settings and data cannot disagree.
+        var encrypted = Scalar("PRAGMA application_id") is long id && id == EncryptedMark;
+        Protector = encrypted ? AesProtector.Open(settings.DataDirectory) : protector;
+        _settings.Encrypt = encrypted;
         Load();
     }
 
@@ -191,6 +195,54 @@ public sealed class Database : IDisposable
             }
         }
         if (doomed.Count > 0) Delete(doomed);
+    }
+
+    private const int EncryptedMark = 0x43465A01;
+
+    /// <summary>Rewrites all content encrypted or plain, then removes traces of the old form.</summary>
+    public void SetEncryption(bool enabled)
+    {
+        if (enabled == _settings.Encrypt) return;
+        IProtector next = enabled ? AesProtector.Open(_settings.DataDirectory) : new PlainProtector();
+        var templates = Templates();
+        // New image files are written first and swapped in only after the database commits.
+        var renamed = new Dictionary<ClipItem, (string Old, string New)>();
+        foreach (var item in _items.Where(i => i.ImagePath != null))
+        {
+            var bytes = ReadImage(item);
+            if (bytes == null) continue;
+            var name = Guid.NewGuid().ToString("N") + ".img";
+            File.WriteAllBytes(Path.Combine(ImageDirectory, name), next.Protect(bytes));
+            renamed[item] = (item.ImagePath!, name);
+        }
+        var previous = Protector;
+        Protector = next;
+        try
+        {
+            Transaction(() =>
+            {
+                foreach (var item in _items) Update(item);
+                foreach (var (item, names) in renamed) Run("UPDATE items SET image=$a WHERE id=$b", names.New, item.Id);
+                foreach (var template in templates) SaveTemplate(template);
+                Run($"PRAGMA application_id={(enabled ? EncryptedMark : 0)}");
+            });
+        }
+        catch
+        {
+            Protector = previous;
+            foreach (var names in renamed.Values) File.Delete(Path.Combine(ImageDirectory, names.New));
+            throw;
+        }
+        foreach (var (item, names) in renamed)
+        {
+            item.ImagePath = names.New;
+            File.Delete(Path.Combine(ImageDirectory, names.Old));
+        }
+        _settings.Encrypt = enabled;
+        Run("VACUUM");
+        Run("PRAGMA wal_checkpoint(TRUNCATE)");
+        File.Delete(DbPath + ".bak"); // the old backup holds the previous form
+        Backup();
     }
 
     public void AddCollection(string name)
