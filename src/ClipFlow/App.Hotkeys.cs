@@ -30,7 +30,14 @@ public partial class App
         }
     }
 
-    private void ShowPanel(IntPtr target) => ShowMain();
+    private Views.QuickPanel? _panel;
+
+    public void ShowPanel(IntPtr target)
+    {
+        _panel ??= new Views.QuickPanel();
+        if (_panel.IsVisible) _panel.Hide();
+        else _panel.Open(target);
+    }
 
     public void TogglePause()
     {
