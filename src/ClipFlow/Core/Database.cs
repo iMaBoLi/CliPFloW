@@ -209,6 +209,27 @@ public sealed class Database : IDisposable
         Changed?.Invoke();
     }
 
+    public List<ClipTemplate> Templates()
+    {
+        var list = new List<ClipTemplate>();
+        using var command = Command("SELECT id,title,body FROM templates ORDER BY title");
+        using var r = command.ExecuteReader();
+        while (r.Read())
+        {
+            try { list.Add(new ClipTemplate(r.GetInt64(0), Protector.Unprotect(r.GetString(1)), Protector.Unprotect(r.GetString(2)))); }
+            catch (Exception ex) when (ex is CryptographicException or FormatException) { App.Log(ex); }
+        }
+        return list;
+    }
+
+    public void SaveTemplate(ClipTemplate t)
+    {
+        if (t.Id == 0) Run("INSERT INTO templates(title,body) VALUES($a,$b)", Protector.Protect(t.Title), Protector.Protect(t.Body));
+        else Run("UPDATE templates SET title=$a,body=$b WHERE id=$c", Protector.Protect(t.Title), Protector.Protect(t.Body), t.Id);
+    }
+
+    public void DeleteTemplate(long id) => Run("DELETE FROM templates WHERE id=$a", id);
+
     public byte[]? ReadImage(ClipItem item)
     {
         if (item.ImagePath == null) return null;
