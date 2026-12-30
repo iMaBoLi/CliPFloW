@@ -34,6 +34,7 @@ public partial class MainWindow : ThemedWindow
         InitPins();
         InitCollections();
         InitTools();
+        InitSmartPaste();
         // [features]
 
         Nav.SelectionChanged += (_, _) =>
