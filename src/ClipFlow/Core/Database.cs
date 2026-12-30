@@ -251,6 +251,21 @@ public sealed class Database : IDisposable
         _db.BackupDatabase(target);
     }
 
+    /// <summary>Copies the database, images and key to another folder. The old copy is left in place.</summary>
+    public void CopyTo(string directory)
+    {
+        var images = Path.Combine(directory, "images");
+        Directory.CreateDirectory(images);
+        using (var target = new SqliteConnection($"Data Source={Path.Combine(directory, "clipflow.db")};Pooling=False"))
+        {
+            target.Open();
+            _db.BackupDatabase(target);
+        }
+        foreach (var file in Directory.GetFiles(ImageDirectory)) File.Copy(file, Path.Combine(images, Path.GetFileName(file)), true);
+        var key = Path.Combine(_settings.DataDirectory, "key.bin");
+        if (File.Exists(key)) File.Copy(key, Path.Combine(directory, "key.bin"), true);
+    }
+
     private SqliteCommand Command(string sql, params object?[] args)
     {
         var command = _db.CreateCommand();

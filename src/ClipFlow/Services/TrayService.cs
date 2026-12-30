@@ -22,6 +22,7 @@ public sealed class TrayService : IDisposable
         Add("تاریخچه", App.Current.ShowMain);
         _pause = Add("توقف ثبت", App.Current.TogglePause);
         Add("قالب‌های آماده", () => new Views.TemplatesWindow().Show());
+        Add("تنظیمات", Views.SettingsWindow.Open);
         _menu.Items.Add(new WinForms.ToolStripSeparator());
         Add("خروج", System.Windows.Application.Current.Shutdown);
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) App.Current.ShowMain(); };

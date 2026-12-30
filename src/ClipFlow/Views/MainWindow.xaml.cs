@@ -38,6 +38,7 @@ public partial class MainWindow : ThemedWindow
         InitTemplates();
         InitMultiPaste();
         InitQuickSlots();
+        InitSettings();
         // [features]
 
         Nav.SelectionChanged += (_, _) =>
