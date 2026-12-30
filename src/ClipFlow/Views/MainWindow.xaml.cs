@@ -30,6 +30,7 @@ public partial class MainWindow : ThemedWindow
         InitializeComponent();
         List.ItemsSource = _visible;
         InitCore();
+        InitSearch();
         // [features]
 
         Nav.SelectionChanged += (_, _) =>
@@ -136,6 +137,7 @@ public partial class MainWindow : ThemedWindow
         foreach (var view in _visible.Where(v => selected.Contains(v.Item.Id))) List.SelectedItems.Add(view);
         EmptyState.Visibility = _results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowPreview();
+        HighlightAll();
     }
 
     private void OnScroll(object sender, ScrollChangedEventArgs e)
