@@ -26,6 +26,7 @@ public partial class App : System.Windows.Application
             Log(args.Exception);
             args.Handled = true;
         };
+        Services.ThemeService.Apply("system");
         // [startup]
     }
 
