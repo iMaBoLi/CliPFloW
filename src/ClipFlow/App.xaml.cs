@@ -1,4 +1,5 @@
 using System.Windows;
+using ClipFlow.Core;
 
 namespace ClipFlow;
 
@@ -6,6 +7,9 @@ public partial class App : System.Windows.Application
 {
     private Mutex? _mutex;
     private EventWaitHandle? _showSignal;
+
+    public static AppSettings Settings { get; private set; } = null!;
+    public static Database Db { get; private set; } = null!;
 
     public static new App Current => (App)System.Windows.Application.Current;
 
@@ -26,8 +30,22 @@ public partial class App : System.Windows.Application
             Log(args.Exception);
             args.Handled = true;
         };
-        Services.ThemeService.Apply("system");
+        Settings = AppSettings.Load();
+        Services.ThemeService.Apply(Settings.Theme);
+        Db = new Database(Settings, new PlainProtector());
+        Db.Trim();
         // [startup]
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        // [exit]
+        if (Db != null)
+        {
+            Db.Backup();
+            Db.Dispose();
+        }
+        base.OnExit(e);
     }
 
     public void ShowMain()

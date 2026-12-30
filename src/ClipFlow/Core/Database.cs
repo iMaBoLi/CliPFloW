@@ -1,0 +1,251 @@
+using System.Security.Cryptography;
+using Microsoft.Data.Sqlite;
+
+namespace ClipFlow.Core;
+
+/// <summary>
+/// SQLite storage with an in-memory copy of the history. Search and filtering run on the copy,
+/// so they stay instant and keep working when the content on disk is encrypted.
+/// Used from the UI thread only.
+/// </summary>
+public sealed class Database : IDisposable
+{
+    private readonly AppSettings _settings;
+    private SqliteConnection _db = null!;
+    private readonly List<ClipItem> _items = new();
+
+    public IProtector Protector { get; private set; }
+    public IReadOnlyList<ClipItem> Items => _items;
+    public List<ClipCollection> Collections { get; } = new();
+    public string ImageDirectory => Path.Combine(_settings.DataDirectory, "images");
+    private string DbPath => Path.Combine(_settings.DataDirectory, "clipflow.db");
+
+    public event Action? Changed;
+
+    public Database(AppSettings settings, IProtector protector)
+    {
+        _settings = settings;
+        Protector = protector;
+        Directory.CreateDirectory(ImageDirectory);
+        OpenWithRecovery();
+        Load();
+    }
+
+    private void OpenWithRecovery()
+    {
+        try { Open(); }
+        catch (SqliteException ex)
+        {
+            App.Log(ex);
+            _db.Dispose();
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(DbPath)) File.Move(DbPath, $"{DbPath}.corrupt-{DateTime.Now:yyyyMMddHHmmss}");
+            File.Delete(DbPath + "-wal");
+            File.Delete(DbPath + "-shm");
+            if (File.Exists(DbPath + ".bak")) File.Copy(DbPath + ".bak", DbPath);
+            Open();
+        }
+    }
+
+    private void Open()
+    {
+        _db = new SqliteConnection($"Data Source={DbPath}");
+        _db.Open();
+        if (Scalar("PRAGMA quick_check") as string != "ok") throw new SqliteException("database is corrupt", 11);
+        Run("PRAGMA journal_mode=WAL");
+        Run("PRAGMA synchronous=NORMAL");
+        Run("PRAGMA secure_delete=ON");
+        Run(@"CREATE TABLE IF NOT EXISTS items(id INTEGER PRIMARY KEY AUTOINCREMENT, kind INTEGER, text TEXT, image TEXT, source TEXT,
+              created INTEGER, uses INTEGER DEFAULT 0, pinned INTEGER DEFAULT 0, favorite INTEGER DEFAULT 0, category TEXT DEFAULT '',
+              slot INTEGER DEFAULT 0, hash TEXT, size INTEGER)");
+        Run("CREATE TABLE IF NOT EXISTS collections(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT)");
+        Run("CREATE TABLE IF NOT EXISTS item_collections(item INTEGER, collection INTEGER, PRIMARY KEY(item, collection))");
+        Run("CREATE TABLE IF NOT EXISTS templates(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT)");
+        Run("CREATE TABLE IF NOT EXISTS stats(day TEXT PRIMARY KEY, copies INTEGER DEFAULT 0, pastes INTEGER DEFAULT 0)");
+        if (Scalar("PRAGMA user_version") is long version && version == 0)
+        {
+            foreach (var name in new[] { "برنامه‌نویسی", "کار", "اطلاعات شخصی", "متن‌های پرکاربرد" })
+                Run("INSERT INTO collections(name) VALUES($a)", name);
+            Run("PRAGMA user_version=1");
+        }
+    }
+
+    private void Load()
+    {
+        _items.Clear();
+        Collections.Clear();
+        using (var command = Command("SELECT id,kind,text,image,source,created,uses,pinned,favorite,category,slot,hash,size FROM items ORDER BY created DESC"))
+        using (var r = command.ExecuteReader())
+            while (r.Read())
+            {
+                try
+                {
+                    _items.Add(new ClipItem
+                    {
+                        Id = r.GetInt64(0), Kind = (ClipKind)r.GetInt32(1), Text = Protector.Unprotect(r.GetString(2)),
+                        ImagePath = r.IsDBNull(3) ? null : r.GetString(3), SourceApp = r.GetString(4),
+                        CreatedAt = new DateTime(r.GetInt64(5)), UseCount = r.GetInt32(6), Pinned = r.GetBoolean(7),
+                        Favorite = r.GetBoolean(8), Category = r.GetString(9), QuickSlot = r.GetInt32(10),
+                        Hash = r.GetString(11), Size = r.GetInt64(12)
+                    });
+                }
+                catch (Exception ex) when (ex is CryptographicException or FormatException) { App.Log(ex); }
+            }
+        using (var command = Command("SELECT id,name FROM collections ORDER BY id"))
+        using (var r = command.ExecuteReader())
+            while (r.Read()) Collections.Add(new ClipCollection(r.GetInt64(0), r.GetString(1)));
+        var byId = _items.ToDictionary(i => i.Id);
+        using (var command = Command("SELECT item,collection FROM item_collections"))
+        using (var r = command.ExecuteReader())
+            while (r.Read())
+                if (byId.TryGetValue(r.GetInt64(0), out var item)) item.Collections.Add(r.GetInt64(1));
+    }
+
+    /// <summary>Adds a capture. A repeat of the newest item is ignored; an older duplicate moves to the top.</summary>
+    public bool Add(ClipItem item, byte[]? image = null)
+    {
+        var newest = _items.MaxBy(i => i.CreatedAt);
+        if (newest?.Hash == item.Hash) return false;
+        var old = _items.FirstOrDefault(i => i.Hash == item.Hash);
+        if (old != null)
+        {
+            old.CreatedAt = DateTime.Now;
+            _items.Remove(old);
+            _items.Insert(0, old);
+            Update(old);
+        }
+        else
+        {
+            if (image != null)
+            {
+                item.ImagePath = Guid.NewGuid().ToString("N") + ".img";
+                File.WriteAllBytes(Path.Combine(ImageDirectory, item.ImagePath), Protector.Protect(image));
+            }
+            Insert(item);
+            _items.Insert(0, item);
+        }
+        Count("copies");
+        Trim();
+        Changed?.Invoke();
+        return true;
+    }
+
+    private void Insert(ClipItem i)
+    {
+        Run("INSERT INTO items(kind,text,image,source,created,uses,pinned,favorite,category,slot,hash,size) VALUES($a,$b,$c,$d,$e,$f,$g,$h,$i,$j,$k,$l)",
+            (int)i.Kind, Protector.Protect(i.Text), i.ImagePath, i.SourceApp, i.CreatedAt.Ticks, i.UseCount, i.Pinned, i.Favorite, i.Category, i.QuickSlot, i.Hash, i.Size);
+        i.Id = (long)Scalar("SELECT last_insert_rowid()")!;
+        foreach (var c in i.Collections) Run("INSERT OR IGNORE INTO item_collections VALUES($a,$b)", i.Id, c);
+    }
+
+    public void Update(ClipItem i)
+    {
+        Run("UPDATE items SET kind=$a,text=$b,created=$c,uses=$d,pinned=$e,favorite=$f,category=$g,slot=$h WHERE id=$i",
+            (int)i.Kind, Protector.Protect(i.Text), i.CreatedAt.Ticks, i.UseCount, i.Pinned, i.Favorite, i.Category, i.QuickSlot, i.Id);
+        Run("DELETE FROM item_collections WHERE item=$a", i.Id);
+        foreach (var c in i.Collections) Run("INSERT OR IGNORE INTO item_collections VALUES($a,$b)", i.Id, c);
+    }
+
+    public void Save(IEnumerable<ClipItem> items)
+    {
+        Transaction(() => { foreach (var item in items) Update(item); });
+        Changed?.Invoke();
+    }
+
+    public void Delete(IEnumerable<ClipItem> items)
+    {
+        var doomed = items.ToList();
+        Transaction(() =>
+        {
+            foreach (var item in doomed)
+            {
+                Run("DELETE FROM items WHERE id=$a", item.Id);
+                Run("DELETE FROM item_collections WHERE item=$a", item.Id);
+            }
+        });
+        foreach (var item in doomed)
+        {
+            _items.Remove(item);
+            if (item.ImagePath != null) File.Delete(Path.Combine(ImageDirectory, item.ImagePath));
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Applies age, count and size limits. Pinned, favorite and collected items are never removed.</summary>
+    public void Trim()
+    {
+        static bool Keep(ClipItem i) => i.Pinned || i.Favorite || i.Collections.Count > 0;
+        var removable = _items.Where(i => !Keep(i)).OrderByDescending(i => i.CreatedAt).ToList();
+        var doomed = new HashSet<ClipItem>();
+        if (_settings.RetentionDays > 0)
+            doomed.UnionWith(removable.Where(i => i.CreatedAt < DateTime.Now.AddDays(-_settings.RetentionDays)));
+        if (_settings.HistoryLimit > 0) doomed.UnionWith(removable.Skip(_settings.HistoryLimit));
+        if (_settings.MaxHistoryMb > 0)
+        {
+            var total = _items.Sum(i => i.Size);
+            var max = _settings.MaxHistoryMb * 1024L * 1024;
+            for (var n = removable.Count - 1; n >= 0 && total > max; n--)
+            {
+                doomed.Add(removable[n]);
+                total -= removable[n].Size;
+            }
+        }
+        if (doomed.Count > 0) Delete(doomed);
+    }
+
+    public byte[]? ReadImage(ClipItem item)
+    {
+        if (item.ImagePath == null) return null;
+        var path = Path.Combine(ImageDirectory, item.ImagePath);
+        return File.Exists(path) ? Protector.Unprotect(File.ReadAllBytes(path)) : null;
+    }
+
+    public void Count(string column)
+    {
+        var name = column == "pastes" ? "pastes" : "copies";
+        Run($"INSERT INTO stats(day,{name}) VALUES($a,1) ON CONFLICT(day) DO UPDATE SET {name}={name}+1", DateTime.Now.ToString("yyyy-MM-dd"));
+    }
+
+    /// <summary>Keeps a consistent copy used if the main file is ever damaged.</summary>
+    public void Backup()
+    {
+        using var target = new SqliteConnection($"Data Source={DbPath}.bak;Pooling=False");
+        target.Open();
+        _db.BackupDatabase(target);
+    }
+
+    private SqliteCommand Command(string sql, params object?[] args)
+    {
+        var command = _db.CreateCommand();
+        command.CommandText = sql;
+        for (var n = 0; n < args.Length; n++) command.Parameters.AddWithValue("$" + (char)('a' + n), args[n] ?? DBNull.Value);
+        return command;
+    }
+
+    private SqliteTransaction? _transaction;
+
+    private void Run(string sql, params object?[] args)
+    {
+        using var command = Command(sql, args);
+        command.Transaction = _transaction;
+        command.ExecuteNonQuery();
+    }
+
+    private object? Scalar(string sql)
+    {
+        using var command = Command(sql);
+        command.Transaction = _transaction;
+        return command.ExecuteScalar();
+    }
+
+    private void Transaction(Action work)
+    {
+        if (_transaction != null) { work(); return; }
+        using var transaction = _db.BeginTransaction();
+        _transaction = transaction;
+        try { work(); transaction.Commit(); }
+        finally { _transaction = null; }
+    }
+
+    public void Dispose() => _db.Dispose();
+}
