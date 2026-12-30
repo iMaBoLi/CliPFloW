@@ -6,7 +6,7 @@ public partial class MainWindow
 {
     private void InitQuickSlots()
     {
-        _actions.Add(new ItemAction("میانبر پیست سریع", "\uE945", items =>
+        _actions.Add(new ItemAction("Quick paste shortcut", "\uE945", items =>
         {
             var menu = Menu();
             void Assign(int slot)
@@ -24,7 +24,7 @@ public partial class MainWindow
                 var slot = n;
                 Entry(menu, items[0].QuickSlot == slot ? "\uE73E" : "\uE945", Services.HotkeyService.Gesture("quick" + slot), () => Assign(slot));
             }
-            Entry(menu, "\uE711", "بدون میانبر", () => Assign(0));
+            Entry(menu, "\uE711", "No shortcut", () => Assign(0));
             menu.IsOpen = true;
         }, items => items.Count == 1));
     }

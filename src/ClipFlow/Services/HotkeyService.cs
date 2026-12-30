@@ -10,14 +10,14 @@ public sealed class HotkeyService : IDisposable
 
     public static readonly IReadOnlyList<Definition> Definitions = new List<Definition>
     {
-        new("panel", "باز کردن پنل شناور", "Ctrl+Shift+V"),
-        new("history", "باز کردن تاریخچه", "Ctrl+Shift+H"),
-        new("pause", "توقف / ادامه‌ی ثبت", "Ctrl+Shift+X"),
-        new("next", "پیست مورد بعدی صف", "Ctrl+Shift+N"),
-        new("panel.pin", "سنجاق کردن (داخل پنل)", "Ctrl+P", false),
-        new("panel.copy", "فقط کپی (داخل پنل)", "Ctrl+C", false),
-        new("panel.delete", "حذف (داخل پنل)", "Ctrl+D", false),
-    }.Concat(Enumerable.Range(1, 9).Select(n => new Definition("quick" + n, $"پیست سریع {n}", "Ctrl+Alt+" + n))).ToList();
+        new("panel", "Open quick panel", "Ctrl+Shift+V"),
+        new("history", "Open history", "Ctrl+Shift+H"),
+        new("pause", "Pause / resume capture", "Ctrl+Shift+X"),
+        new("next", "Paste next queued item", "Ctrl+Shift+N"),
+        new("panel.pin", "Pin (in panel)", "Ctrl+P", false),
+        new("panel.copy", "Copy only (in panel)", "Ctrl+C", false),
+        new("panel.delete", "Delete (in panel)", "Ctrl+D", false),
+    }.Concat(Enumerable.Range(1, 9).Select(n => new Definition("quick" + n, $"Quick paste {n}", "Ctrl+Alt+" + n))).ToList();
 
     private readonly HwndSource _window;
     private readonly Dictionary<int, string> _registered = new();

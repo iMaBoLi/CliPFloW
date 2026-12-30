@@ -36,7 +36,7 @@
                                 <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="9" Background="{DynamicResource SurfaceAlt}" VerticalAlignment="Top">
                                     <TextBlock Text="{Binding Glyph}" Style="{DynamicResource Icon}" Foreground="{DynamicResource Primary}" />
                                 </Border>
-                                <Button DockPanel.Dock="Right" Tag="copy" ToolTip="کپی" AutomationProperties.Name="کپی" Width="34" Padding="0" VerticalAlignment="Top">
+                                <Button DockPanel.Dock="Right" Tag="copy" ToolTip="Copy" AutomationProperties.Name="Copy" Width="34" Padding="0" VerticalAlignment="Top">
                                     <TextBlock Text="&#xE8C8;" Style="{DynamicResource Icon}" />
                                 </Button>
                                 <StackPanel DockPanel.Dock="Right" Margin="6,0" VerticalAlignment="Center">
@@ -54,7 +54,7 @@
                 </ListBox>
                 <StackPanel x:Name="EmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed">
                     <TextBlock Text="&#xE77F;" Style="{DynamicResource Icon}" FontSize="48" Foreground="{DynamicResource Primary}" />
-                    <TextBlock Text="موردی اینجا نیست. چیزی کپی کنید یا فیلترها را بردارید." Margin="0,12,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" />
+                    <TextBlock Text="Nothing here. Copy something or clear the filters." Margin="0,12,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" />
                 </StackPanel>
             </Grid>
         </DockPanel>

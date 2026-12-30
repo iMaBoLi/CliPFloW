@@ -68,21 +68,21 @@ public partial class MainWindow : ThemedWindow
     {
         _navProviders.Add(() => new[]
         {
-            new NavEntry("all", "\uE81C", "همه", _ => true),
+            new NavEntry("all", "\uE81C", "All", _ => true),
         }.Concat(Enum.GetValues<ClipKind>().Select(k => new NavEntry("kind:" + k, ItemView.GlyphFor(k), ItemView.KindName(k), i => i.Kind == k))));
 
-        _actions.Add(new ItemAction("کپی", "\uE8C8", items =>
+        _actions.Add(new ItemAction("Copy", "\uE8C8", items =>
         {
             if (items.Count == 1) PasteService.Copy(items[0]);
             else PasteService.SetText(string.Join(Environment.NewLine, items.Where(i => i.Kind != ClipKind.Image).Select(i => i.Text)));
         }));
-        _actions.Add(new ItemAction("حذف", "\uE74D", items =>
+        _actions.Add(new ItemAction("Delete", "\uE74D", items =>
         {
-            if (items.Count == 1 || Dialogs.Confirm($"{items.Count} مورد حذف شود؟", this)) App.Db.Delete(items);
+            if (items.Count == 1 || Dialogs.Confirm($"Delete {items.Count} items?", this)) App.Db.Delete(items);
         }));
 
         Button pause = null!;
-        pause = AddHeaderButton("\uE769", "توقف ثبت تاریخچه", () =>
+        pause = AddHeaderButton("\uE769", "Pause history capture", () =>
         {
             App.Current.TogglePause();
             UpdatePause(pause);
@@ -96,7 +96,7 @@ public partial class MainWindow : ThemedWindow
     {
         var paused = App.Settings.Paused;
         button.Content = Ui.Icon(paused ? "\uE768" : "\uE769");
-        button.ToolTip = paused ? "ادامه‌ی ثبت تاریخچه" : "توقف موقت ثبت (حالت خصوصی)";
+        button.ToolTip = paused ? "Resume history capture" : "Pause capture (private mode)";
     }
 
     private Button AddHeaderButton(string glyph, string tooltip, Action click)
@@ -171,11 +171,10 @@ public partial class MainWindow : ThemedWindow
         PreviewImage.Source = image;
         PreviewImageHost.Visibility = image != null ? Visibility.Visible : Visibility.Collapsed;
         PreviewText.Visibility = image != null ? Visibility.Collapsed : Visibility.Visible;
-        PreviewText.Text = (single?.Kind == ClipKind.File ? FilePreview.Describe(single.Files) : single?.Text) ?? (selected.Count > 1 ? $"{selected.Count} مورد انتخاب شده" : "یک مورد را انتخاب کنید.");
+        PreviewText.Text = (single?.Kind == ClipKind.File ? FilePreview.Describe(single.Files) : single?.Text) ?? (selected.Count > 1 ? $"{selected.Count} items selected" : "Select an item.");
         PreviewText.FontFamily = (System.Windows.Media.FontFamily)FindResource(single?.Kind == ClipKind.Code ? "CodeFont" : "UiFont");
-        PreviewText.FlowDirection = single != null && single.Kind is not ClipKind.Text ? System.Windows.FlowDirection.LeftToRight : System.Windows.FlowDirection.RightToLeft;
         PreviewMeta.Text = single == null ? "" :
-            $"{ItemView.KindName(single.Kind)}  |  {ItemView.Stamp(single.CreatedAt)}  |  {single.SourceApp}  |  {single.UseCount} بار استفاده";
+            $"{ItemView.KindName(single.Kind)}  |  {ItemView.Stamp(single.CreatedAt)}  |  {single.SourceApp}  |  used {single.UseCount} times";
 
         ActionBar.Children.Clear();
         if (selected.Count > 0)
@@ -183,7 +182,7 @@ public partial class MainWindow : ThemedWindow
                 ActionBar.Children.Add(Ui.Button(action.Glyph, action.Title, () => Run(action)));
 
         var total = App.Db.Items.Count;
-        Status.Text = $"{_results.Count} از {total} مورد" + (App.Settings.Paused ? "  |  ثبت متوقف است" : "");
+        Status.Text = $"{_results.Count} of {total} items" + (App.Settings.Paused ? "  |  Capture paused" : "");
     }
 
     private void Run(ItemAction action)
@@ -197,7 +196,7 @@ public partial class MainWindow : ThemedWindow
     {
         var menu = List.ContextMenu!;
         menu.Items.Clear();
-        menu.FlowDirection = System.Windows.FlowDirection.RightToLeft;
+        menu.FlowDirection = System.Windows.FlowDirection.LeftToRight;
         var items = Selected;
         foreach (var action in _actions.Where(a => items.Count > 0 && (a.CanRun?.Invoke(items) ?? true)))
         {

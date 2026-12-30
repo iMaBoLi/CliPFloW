@@ -32,18 +32,14 @@ public sealed class ItemView
 
     public static string KindName(ClipKind kind) => kind switch
     {
-        ClipKind.Link => "لینک",
-        ClipKind.Code => "کد",
-        ClipKind.Email => "ایمیل",
-        ClipKind.Phone => "تلفن",
-        ClipKind.Image => "تصویر",
-        ClipKind.File => "فایل",
-        _ => "متن"
+        ClipKind.Link => "Link",
+        ClipKind.Code => "Code",
+        ClipKind.Email => "Email",
+        ClipKind.Phone => "Phone",
+        ClipKind.Image => "Image",
+        ClipKind.File => "File",
+        _ => "Text"
     };
 
-    public static string Stamp(DateTime date)
-    {
-        var calendar = new PersianCalendar();
-        return $"{calendar.GetYear(date)}/{calendar.GetMonth(date):00}/{calendar.GetDayOfMonth(date):00} {date:HH:mm}";
-    }
+    public static string Stamp(DateTime date) => date.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 }

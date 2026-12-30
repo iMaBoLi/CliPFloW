@@ -11,38 +11,38 @@ public static class TextTools
 
     public static readonly IReadOnlyList<Tool> All = new Tool[]
     {
-        new("حروف", "حروف بزرگ", s => s.ToUpperInvariant()),
-        new("حروف", "حروف کوچک", s => s.ToLowerInvariant()),
-        new("حروف", "Title Case", s => Regex.Replace(s.ToLowerInvariant(), @"\b\p{L}", m => m.Value.ToUpperInvariant())),
-        new("برنامه‌نویسی", "camelCase", s => PerLine(s, w => string.Concat(w.Select((x, i) => i == 0 ? x : Capital(x))))),
-        new("برنامه‌نویسی", "PascalCase", s => PerLine(s, w => string.Concat(w.Select(Capital)))),
-        new("برنامه‌نویسی", "snake_case", s => PerLine(s, w => string.Join('_', w))),
-        new("برنامه‌نویسی", "kebab-case", s => PerLine(s, w => string.Join('-', w))),
-        new("برنامه‌نویسی", "CONSTANT_CASE", s => PerLine(s, w => string.Join('_', w).ToUpperInvariant())),
-        new("پاک‌سازی", "حذف فاصله‌های اضافی", s => Map(s, lines => lines.Select(l => Regex.Replace(l.Trim(), @"[ \t]+", " ")))),
-        new("پاک‌سازی", "حذف خطوط خالی", s => Map(s, lines => lines.Where(l => !string.IsNullOrWhiteSpace(l)))),
-        new("پاک‌سازی", "تبدیل به یک خط", s => string.Join(' ', Lines(s).Select(l => l.Trim()).Where(l => l.Length > 0))),
-        new("خطوط", "مرتب‌سازی صعودی", s => Map(s, lines => lines.OrderBy(l => l, StringComparer.CurrentCultureIgnoreCase))),
-        new("خطوط", "مرتب‌سازی نزولی", s => Map(s, lines => lines.OrderByDescending(l => l, StringComparer.CurrentCultureIgnoreCase))),
-        new("خطوط", "حذف خطوط تکراری", s => Map(s, lines => lines.Distinct())),
-        new("رمزگذاری", "Base64 کردن", s => Convert.ToBase64String(Encoding.UTF8.GetBytes(s))),
-        new("رمزگذاری", "باز کردن Base64", s => new UTF8Encoding(false, true).GetString(Convert.FromBase64String(s.Trim()))),
-        new("رمزگذاری", "URL Encode", Uri.EscapeDataString),
-        new("رمزگذاری", "URL Decode", Uri.UnescapeDataString),
-        new("رمزگذاری", "HTML Encode", s => System.Net.WebUtility.HtmlEncode(s)),
-        new("رمزگذاری", "HTML Decode", s => System.Net.WebUtility.HtmlDecode(s)),
-        new("رمزگذاری", "Hex کردن", s => Convert.ToHexString(Encoding.UTF8.GetBytes(s))),
-        new("رمزگذاری", "باز کردن Hex", s => Encoding.UTF8.GetString(Convert.FromHexString(Regex.Replace(s, @"\s", "")))),
-        new("JSON", "قالب‌بندی JSON", s => Json(s, true)),
-        new("JSON", "فشرده‌سازی JSON", s => Json(s, false)),
-        new("JSON", "متن به رشته‌ی JSON", s => JsonSerializer.Serialize(s, Options(false))),
+        new("Case", "UPPERCASE", s => s.ToUpperInvariant()),
+        new("Case", "lowercase", s => s.ToLowerInvariant()),
+        new("Case", "Title Case", s => Regex.Replace(s.ToLowerInvariant(), @"\b\p{L}", m => m.Value.ToUpperInvariant())),
+        new("Programming", "camelCase", s => PerLine(s, w => string.Concat(w.Select((x, i) => i == 0 ? x : Capital(x))))),
+        new("Programming", "PascalCase", s => PerLine(s, w => string.Concat(w.Select(Capital)))),
+        new("Programming", "snake_case", s => PerLine(s, w => string.Join('_', w))),
+        new("Programming", "kebab-case", s => PerLine(s, w => string.Join('-', w))),
+        new("Programming", "CONSTANT_CASE", s => PerLine(s, w => string.Join('_', w).ToUpperInvariant())),
+        new("Cleanup", "Remove extra spaces", s => Map(s, lines => lines.Select(l => Regex.Replace(l.Trim(), @"[ \t]+", " ")))),
+        new("Cleanup", "Remove empty lines", s => Map(s, lines => lines.Where(l => !string.IsNullOrWhiteSpace(l)))),
+        new("Cleanup", "Join into one line", s => string.Join(' ', Lines(s).Select(l => l.Trim()).Where(l => l.Length > 0))),
+        new("Lines", "Sort A to Z", s => Map(s, lines => lines.OrderBy(l => l, StringComparer.CurrentCultureIgnoreCase))),
+        new("Lines", "Sort Z to A", s => Map(s, lines => lines.OrderByDescending(l => l, StringComparer.CurrentCultureIgnoreCase))),
+        new("Lines", "Remove duplicate lines", s => Map(s, lines => lines.Distinct())),
+        new("Encoding", "Base64 encode", s => Convert.ToBase64String(Encoding.UTF8.GetBytes(s))),
+        new("Encoding", "Base64 decode", s => new UTF8Encoding(false, true).GetString(Convert.FromBase64String(s.Trim()))),
+        new("Encoding", "URL Encode", Uri.EscapeDataString),
+        new("Encoding", "URL Decode", Uri.UnescapeDataString),
+        new("Encoding", "HTML Encode", s => System.Net.WebUtility.HtmlEncode(s)),
+        new("Encoding", "HTML Decode", s => System.Net.WebUtility.HtmlDecode(s)),
+        new("Encoding", "Hex encode", s => Convert.ToHexString(Encoding.UTF8.GetBytes(s))),
+        new("Encoding", "Hex decode", s => Encoding.UTF8.GetString(Convert.FromHexString(Regex.Replace(s, @"\s", "")))),
+        new("JSON", "Format JSON", s => Json(s, true)),
+        new("JSON", "Minify JSON", s => Json(s, false)),
+        new("JSON", "Text to JSON string", s => JsonSerializer.Serialize(s, Options(false))),
     };
 
     public static string Count(string text)
     {
         var words = Regex.Matches(text, @"[\p{L}\p{N}\p{M}\u200c_']+").Count;
         var lines = text.Length == 0 ? 0 : Lines(text).Length;
-        return $"{words} کلمه  |  {text.Length} کاراکتر  |  {text.Count(c => !char.IsWhiteSpace(c))} بدون فاصله  |  {lines} خط";
+        return $"{words} words  |  {text.Length} characters  |  {text.Count(c => !char.IsWhiteSpace(c))} without spaces  |  {lines} lines";
     }
 
     private static string[] Lines(string text) => text.Replace("\r\n", "\n").Split('\n');

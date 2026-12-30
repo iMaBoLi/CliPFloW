@@ -5,7 +5,7 @@ namespace ClipFlow.Services;
 public sealed class TrayService : IDisposable
 {
     private readonly WinForms.NotifyIcon _icon;
-    private readonly WinForms.ContextMenuStrip _menu = new() { RightToLeft = WinForms.RightToLeft.Yes };
+    private readonly WinForms.ContextMenuStrip _menu = new() { RightToLeft = WinForms.RightToLeft.No };
     private readonly WinForms.ToolStripMenuItem _pause;
 
     public TrayService()
@@ -18,13 +18,13 @@ public sealed class TrayService : IDisposable
             ContextMenuStrip = _menu,
             Visible = true
         };
-        Add("پنل سریع", () => App.Current.ShowPanel(ForegroundTracker.LastExternal));
-        Add("تاریخچه", App.Current.ShowMain);
-        _pause = Add("توقف ثبت", App.Current.TogglePause);
-        Add("قالب‌های آماده", () => new Views.TemplatesWindow().Show());
-        Add("تنظیمات", Views.SettingsWindow.Open);
+        Add("Quick panel", () => App.Current.ShowPanel(ForegroundTracker.LastExternal));
+        Add("History", App.Current.ShowMain);
+        _pause = Add("Pause capture", App.Current.TogglePause);
+        Add("Templates", () => new Views.TemplatesWindow().Show());
+        Add("Settings", Views.SettingsWindow.Open);
         _menu.Items.Add(new WinForms.ToolStripSeparator());
-        Add("خروج", System.Windows.Application.Current.Shutdown);
+        Add("Exit", System.Windows.Application.Current.Shutdown);
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) App.Current.ShowMain(); };
         Update();
     }
@@ -41,7 +41,7 @@ public sealed class TrayService : IDisposable
     public void Update()
     {
         _pause.Checked = App.Settings.Paused;
-        _icon.Text = App.Settings.Paused ? "ClipFlow (ثبت متوقف است)" : "ClipFlow";
+        _icon.Text = App.Settings.Paused ? "ClipFlow (capture paused)" : "ClipFlow";
     }
 
     public void Dispose()

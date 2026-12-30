@@ -3,12 +3,12 @@ using System.Windows.Media;
 
 namespace ClipFlow.Views;
 
-/// <summary>Shared window look: theme colors, acrylic backdrop, right-to-left layout.</summary>
+/// <summary>Shared window look: theme colors, acrylic backdrop, left-to-right layout.</summary>
 public class ThemedWindow : Window
 {
     public ThemedWindow()
     {
-        FlowDirection = System.Windows.FlowDirection.RightToLeft;
+        FlowDirection = System.Windows.FlowDirection.LeftToRight;
         UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
         SetResourceReference(BackgroundProperty, "Bg");

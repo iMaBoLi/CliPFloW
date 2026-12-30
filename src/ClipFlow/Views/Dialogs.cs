@@ -7,9 +7,9 @@ internal static class Dialogs
 {
     public static bool Confirm(string message, Window? owner = null)
     {
-        var dialog = Create("تأیید", owner, out var panel);
+        var dialog = Create("Confirm", owner, out var panel);
         panel.Children.Add(Ui.Text(message));
-        AddButtons(dialog, panel, "بله، انجام شود");
+        AddButtons(dialog, panel, "Yes, continue");
         return dialog.ShowDialog() == true;
     }
 
@@ -17,7 +17,7 @@ internal static class Dialogs
     {
         var dialog = Create("ClipFlow", owner, out var panel);
         panel.Children.Add(Ui.Text(message));
-        AddButtons(dialog, panel, "باشه", cancel: false);
+        AddButtons(dialog, panel, "OK", cancel: false);
         dialog.ShowDialog();
     }
 
@@ -30,7 +30,7 @@ internal static class Dialogs
         var password = new PasswordBox { Margin = new Thickness(0, 8, 0, 0), Padding = new Thickness(8) };
         FrameworkElement input = secret ? password : box;
         panel.Children.Add(input);
-        AddButtons(dialog, panel, "ذخیره", isDefault: !multiline);
+        AddButtons(dialog, panel, "Save", isDefault: !multiline);
         dialog.Loaded += (_, _) => { input.Focus(); box.SelectAll(); };
         if (dialog.ShowDialog() != true) return null;
         return secret ? password.Password : box.Text;
@@ -61,7 +61,7 @@ internal static class Dialogs
         row.Children.Add(ok);
         if (cancel)
         {
-            var no = Ui.Button("\uE711", "انصراف", () => dialog.DialogResult = false);
+            var no = Ui.Button("\uE711", "Cancel", () => dialog.DialogResult = false);
             no.IsCancel = true;
             row.Children.Add(no);
         }

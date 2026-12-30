@@ -14,13 +14,13 @@ public partial class MainWindow
         _navProviders.Add(() => App.Db.Items.Select(i => i.SourceApp).Where(a => a.Length > 0).Distinct().OrderBy(a => a)
             .Select(a => new NavEntry("app:" + a, "\uE71D", a, i => i.SourceApp == a)));
 
-        _actions.Add(new ItemAction("مجموعه‌ها", "\uE8F1", ShowCollectionMenu));
-        _actions.Add(new ItemAction("دسته‌بندی", "\uE8EC", ShowCategoryMenu));
-        AddHeaderButton("\uE8F4", "مجموعه یا دسته‌ی جدید", () =>
+        _actions.Add(new ItemAction("Collections", "\uE8F1", ShowCollectionMenu));
+        _actions.Add(new ItemAction("Category", "\uE8EC", ShowCategoryMenu));
+        AddHeaderButton("\uE8F4", "New collection or category", () =>
         {
             var menu = Menu();
-            Entry(menu, "\uE8F1", "مجموعه‌ی جدید", () => NewCollection());
-            Entry(menu, "\uE8EC", "دسته‌ی جدید", () => NewCategory());
+            Entry(menu, "\uE8F1", "New collection", () => NewCollection());
+            Entry(menu, "\uE8EC", "New category", () => NewCategory());
             menu.IsOpen = true;
         });
 
@@ -29,13 +29,13 @@ public partial class MainWindow
             var key = _navKey;
             var menu = Menu();
             if (key.StartsWith("col:") && App.Db.Collections.FirstOrDefault(c => "col:" + c.Id == key) is { } collection)
-                Entry(menu, "\uE74D", $"حذف مجموعه‌ی «{collection.Name}»", () =>
+                Entry(menu, "\uE74D", $"Delete collection '{collection.Name}'", () =>
                 {
-                    if (Dialogs.Confirm("مجموعه حذف شود؟ خود آیتم‌ها در تاریخچه می‌مانند.", this)) App.Db.DeleteCollection(collection);
+                    if (Dialogs.Confirm("Delete the collection? Its items stay in history.", this)) App.Db.DeleteCollection(collection);
                     BuildNav();
                 });
             else if (key.StartsWith("cat:"))
-                Entry(menu, "\uE74D", $"حذف دسته‌ی «{key[4..]}»", () =>
+                Entry(menu, "\uE74D", $"Delete category '{key[4..]}'", () =>
                 {
                     var members = App.Db.Items.Where(i => i.Category == key[4..]).ToList();
                     members.ForEach(i => i.Category = "");
@@ -55,7 +55,7 @@ public partial class MainWindow
 
     private void QueueNav() => Dispatcher.BeginInvoke(BuildNav);
 
-    private static ContextMenu Menu() => new() { FlowDirection = System.Windows.FlowDirection.RightToLeft };
+    private static ContextMenu Menu() => new() { FlowDirection = System.Windows.FlowDirection.LeftToRight };
 
     private static void Entry(ContextMenu menu, string glyph, string title, Action click)
     {
@@ -66,7 +66,7 @@ public partial class MainWindow
 
     private ClipCollection? NewCollection()
     {
-        var name = Dialogs.Input("نام مجموعه", owner: this)?.Trim();
+        var name = Dialogs.Input("Collection name", owner: this)?.Trim();
         if (string.IsNullOrEmpty(name)) return null;
         App.Db.AddCollection(name);
         BuildNav();
@@ -75,7 +75,7 @@ public partial class MainWindow
 
     private string? NewCategory()
     {
-        var name = Dialogs.Input("نام دسته‌بندی", owner: this)?.Trim();
+        var name = Dialogs.Input("Category name", owner: this)?.Trim();
         if (string.IsNullOrEmpty(name)) return null;
         if (!App.Settings.Categories.Contains(name)) App.Settings.Categories.Add(name);
         App.Settings.Save();
@@ -95,7 +95,7 @@ public partial class MainWindow
                 App.Db.Save(items);
             });
         }
-        Entry(menu, "\uE710", "مجموعه‌ی جدید…", () =>
+        Entry(menu, "\uE710", "New collection…", () =>
         {
             if (NewCollection() is not { } created) return;
             items.ForEach(i => i.Collections.Add(created.Id));
@@ -113,8 +113,8 @@ public partial class MainWindow
             App.Db.Save(items);
         }
         foreach (var category in App.Settings.Categories) Entry(menu, "\uE8EC", category, () => Set(category));
-        Entry(menu, "\uE711", "بدون دسته", () => Set(""));
-        Entry(menu, "\uE710", "دسته‌ی جدید…", () => { if (NewCategory() is { } created) Set(created); });
+        Entry(menu, "\uE711", "No category", () => Set(""));
+        Entry(menu, "\uE710", "New category…", () => { if (NewCategory() is { } created) Set(created); });
         menu.IsOpen = true;
     }
 }

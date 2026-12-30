@@ -8,11 +8,11 @@ public partial class MainWindow
     {
         _navProviders.Add(() => new[]
         {
-            new NavEntry("pinned", "\uE718", "سنجاق‌شده‌ها", i => i.Pinned),
-            new NavEntry("favorite", "\uE735", "علاقه‌مندی‌ها", i => i.Favorite)
+            new NavEntry("pinned", "\uE718", "Pinned", i => i.Pinned),
+            new NavEntry("favorite", "\uE735", "Favorites", i => i.Favorite)
         });
-        Toggle("سنجاق کردن", "\uE718", "برداشتن سنجاق", "\uE77A", i => i.Pinned, (i, v) => i.Pinned = v);
-        Toggle("افزودن به علاقه‌مندی", "\uE734", "حذف از علاقه‌مندی", "\uE735", i => i.Favorite, (i, v) => i.Favorite = v);
+        Toggle("Pin", "\uE718", "Unpin", "\uE77A", i => i.Pinned, (i, v) => i.Pinned = v);
+        Toggle("Add to favorites", "\uE734", "Remove from favorites", "\uE735", i => i.Favorite, (i, v) => i.Favorite = v);
         // Pinned items stay on top of every list.
         _pipeline.Add(items => items.OrderByDescending(i => i.Pinned));
     }

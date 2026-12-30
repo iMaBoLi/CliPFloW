@@ -26,8 +26,8 @@ public sealed class ClipItem
     {
         get
         {
-            if (Kind == ClipKind.Image) return "تصویر";
-            if (Kind == ClipKind.File) return string.Join("، ", Files.Select(Path.GetFileName));
+            if (Kind == ClipKind.Image) return "Image";
+            if (Kind == ClipKind.File) return string.Join(", ", Files.Select(Path.GetFileName));
             var head = Text.Length > 300 ? Text[..300] : Text;
             return head.Trim();
         }

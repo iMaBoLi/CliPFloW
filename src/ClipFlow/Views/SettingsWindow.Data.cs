@@ -9,22 +9,22 @@ namespace ClipFlow.Views;
 /// <summary>Data tab: backup, restore and wipe.</summary>
 public sealed partial class SettingsWindow
 {
-    private const string BackupFilter = "پشتیبان ClipFlow (*.clipflow)|*.clipflow";
+    private const string BackupFilter = "ClipFlow backup (*.clipflow)|*.clipflow";
 
     private void DataTab(StackPanel panel)
     {
-        panel.Children.Add(Ui.Text("پشتیبان‌گیری و بازیابی", bold: true));
-        panel.Children.Add(Ui.Text("تاریخچه، تصاویر، مجموعه‌ها، دسته‌ها و قالب‌ها در یک فایل ذخیره می‌شوند. بازیابی، موارد تکراری را رد می‌کند و چیزی را پاک نمی‌کند.", 12, "Muted"));
+        panel.Children.Add(Ui.Text("Backup and restore", bold: true));
+        panel.Children.Add(Ui.Text("History, images, collections, categories and templates are saved to one file. Restoring skips duplicates and deletes nothing.", 12, "Muted"));
         var buttons = new WrapPanel();
-        buttons.Children.Add(Ui.Button("\uEDE1", "خروجی گرفتن", Export));
-        buttons.Children.Add(Ui.Button("\uE896", "بازیابی از فایل", Import));
+        buttons.Children.Add(Ui.Button("\uEDE1", "Export", Export));
+        buttons.Children.Add(Ui.Button("\uE896", "Restore from file", Import));
         panel.Children.Add(buttons);
 
-        var heading = Ui.Text("پاک‌سازی کامل", brush: "Danger", bold: true);
+        var heading = Ui.Text("Complete wipe", brush: "Danger", bold: true);
         heading.Margin = new System.Windows.Thickness(0, 24, 0, 0);
         panel.Children.Add(heading);
-        panel.Children.Add(Ui.Text("همه‌ی تاریخچه، تصاویر، مجموعه‌ها، دسته‌ها، قالب‌ها و آمار حذف می‌شوند. برگشت ندارد. تنظیمات و فایل‌هایی که خودتان خروجی گرفته‌اید می‌مانند.", 12, "Muted"));
-        var wipe = Ui.Button("\uE74D", "پاک‌سازی همه‌ی داده‌ها", Wipe);
+        panel.Children.Add(Ui.Text("All history, images, collections, categories, templates and statistics are deleted. This cannot be undone. Settings and backups you exported are kept.", 12, "Muted"));
+        var wipe = Ui.Button("\uE74D", "Wipe all data", Wipe);
         wipe.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
         wipe.SetResourceReference(ForegroundProperty, "Danger");
         panel.Children.Add(wipe);
@@ -32,7 +32,7 @@ public sealed partial class SettingsWindow
 
     private void Wipe()
     {
-        if (!Dialogs.Confirm("همه‌ی داده‌های ClipFlow برای همیشه حذف شوند؟ برنامه دوباره اجرا می‌شود.", this)) return;
+        if (!Dialogs.Confirm("Delete all ClipFlow data forever? The app will restart.", this)) return;
         try
         {
             App.Db.Wipe();
@@ -41,7 +41,7 @@ public sealed partial class SettingsWindow
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
         {
             App.Log(ex);
-            Dialogs.Info("پاک‌سازی کامل نشد. برنامه‌های دیگری که به پوشه‌ی داده دسترسی دارند را ببندید و دوباره تلاش کنید.", this);
+            Dialogs.Info("The wipe did not finish. Close other programs using the data folder and try again.", this);
             return;
         }
         Close();
@@ -52,17 +52,17 @@ public sealed partial class SettingsWindow
     {
         var dialog = new SaveFileDialog { Filter = BackupFilter, FileName = $"ClipFlow-{DateTime.Now:yyyy-MM-dd}" };
         if (dialog.ShowDialog(this) != true) return;
-        var password = Dialogs.Input("رمز فایل پشتیبان (خالی = بدون رمز)", owner: this, secret: true);
+        var password = Dialogs.Input("Backup password (empty = no password)", owner: this, secret: true);
         if (password == null) return;
         try
         {
             App.Db.Export(dialog.FileName, password);
-            Dialogs.Info(password.Length > 0 ? "پشتیبان رمزدار ساخته شد." : "پشتیبان ساخته شد. این فایل رمز ندارد؛ جای امنی نگهش دارید.", this);
+            Dialogs.Info(password.Length > 0 ? "Encrypted backup created." : "Backup created. It has no password, so keep it somewhere safe.", this);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or OutOfMemoryException)
         {
             App.Log(ex);
-            Dialogs.Info("ساخت پشتیبان ممکن نشد. محل ذخیره و فضای خالی را بررسی کنید.", this);
+            Dialogs.Info("Could not create the backup. Check the location and free space.", this);
         }
     }
 
@@ -75,22 +75,22 @@ public sealed partial class SettingsWindow
             var password = "";
             if (Database.IsSealed(dialog.FileName))
             {
-                var typed = Dialogs.Input("رمز فایل پشتیبان", owner: this, secret: true);
+                var typed = Dialogs.Input("Backup password", owner: this, secret: true);
                 if (typed == null) return;
                 password = typed;
             }
             var added = App.Db.Import(dialog.FileName, password);
-            Dialogs.Info($"{added} مورد بازیابی شد.", this);
+            Dialogs.Info($"{added} items restored.", this);
         }
         catch (CryptographicException ex)
         {
             App.Log(ex);
-            Dialogs.Info("رمز اشتباه است یا فایل آسیب دیده است.", this);
+            Dialogs.Info("Wrong password or damaged file.", this);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or JsonException or Microsoft.Data.Sqlite.SqliteException)
         {
             App.Log(ex);
-            Dialogs.Info("این فایل پشتیبان خوانده نشد؛ داده‌های فعلی تغییری نکردند.", this);
+            Dialogs.Info("This backup could not be read. Your current data is unchanged.", this);
         }
     }
 }

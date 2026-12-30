@@ -38,25 +38,25 @@ public sealed class MultiPasteWindow : ThemedWindow
         }
 
         var buttons = new WrapPanel();
-        buttons.Children.Add(Ui.Button("\uE70E", "بالا", () => Move(-1)));
-        buttons.Children.Add(Ui.Button("\uE70D", "پایین", () => Move(1)));
-        buttons.Children.Add(Ui.Button("\uE77F", "پیست پشت سر هم", async () =>
+        buttons.Children.Add(Ui.Button("\uE70E", "Up", () => Move(-1)));
+        buttons.Children.Add(Ui.Button("\uE70D", "Down", () => Move(1)));
+        buttons.Children.Add(Ui.Button("\uE77F", "Paste in sequence", async () =>
         {
             PasteQueue.Load(items);
             var target = ForegroundTracker.LastExternal;
             Close();
             await PasteQueue.PasteAllAsync(target);
-        }, "همه‌ی موارد در برنامه‌ی قبلی پیست شوند", accent: true));
-        buttons.Children.Add(Ui.Button("\uE893", "صف پیست", () => { PasteQueue.Load(items); Close(); },
-            "هر بار فشردن میانبر «مورد بعدی» یک مورد را پیست می‌کند"));
-        buttons.Children.Add(Ui.Button("\uE8C8", "کپی یکجا", () =>
+        }, "Paste all items into the previous app", accent: true));
+        buttons.Children.Add(Ui.Button("\uE893", "Paste queue", () => { PasteQueue.Load(items); Close(); },
+            "Each press of the 'next item' shortcut pastes one item"));
+        buttons.Children.Add(Ui.Button("\uE8C8", "Copy together", () =>
         {
             PasteService.SetText(string.Join(Environment.NewLine, items.Where(i => i.Kind != ClipKind.Image).Select(i => i.Text)));
             Close();
         }));
 
         var root = new DockPanel { Margin = new Thickness(14) };
-        var hint = Ui.Text("ترتیب دلخواه را بچینید.", 12, "Muted");
+        var hint = Ui.Text("Arrange the order you want.", 12, "Muted");
         DockPanel.SetDock(hint, Dock.Top);
         DockPanel.SetDock(buttons, Dock.Bottom);
         root.Children.Add(hint);

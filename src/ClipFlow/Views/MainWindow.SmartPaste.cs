@@ -13,22 +13,22 @@ public partial class MainWindow
     {
         static Func<List<ClipItem>, bool> One(Func<ClipItem, bool> test) => items => items.Count == 1 && test(items[0]);
 
-        _actions.Add(new ItemAction("باز کردن لینک", "\uE8A7", items => OpenLink(items[0].Text), One(i => i.Kind == ClipKind.Link)));
-        _actions.Add(new ItemAction("باز کردن لینک داخل متن", "\uE8A7", items => OpenLink(FirstLink(items[0].Text)!),
+        _actions.Add(new ItemAction("Open link", "\uE8A7", items => OpenLink(items[0].Text), One(i => i.Kind == ClipKind.Link)));
+        _actions.Add(new ItemAction("Open link in text", "\uE8A7", items => OpenLink(FirstLink(items[0].Text)!),
             One(i => i.Kind is ClipKind.Text or ClipKind.Code && FirstLink(i.Text) != null)));
-        _actions.Add(new ItemAction("کپی دامنه", "\uE774", items =>
+        _actions.Add(new ItemAction("Copy domain", "\uE774", items =>
         {
             if (Uri.TryCreate(WithScheme(items[0].Text), UriKind.Absolute, out var uri)) PasteService.SetText(uri.Host);
         }, One(i => i.Kind == ClipKind.Link)));
-        _actions.Add(new ItemAction("ارسال ایمیل", "\uE715",
+        _actions.Add(new ItemAction("Send email", "\uE715",
             items => Open("mailto:" + Uri.EscapeDataString(items[0].Text.Trim().Replace("mailto:", "")).Replace("%40", "@")), One(i => i.Kind == ClipKind.Email)));
-        _actions.Add(new ItemAction("تماس", "\uE717",
+        _actions.Add(new ItemAction("Call", "\uE717",
             items => Open("tel:" + Regex.Replace(Classifier.NormalizeDigits(items[0].Text), @"[^\d+]", "")), One(i => i.Kind == ClipKind.Phone)));
-        _actions.Add(new ItemAction("باز کردن فایل", "\uE8E5", items => Open(items[0].Files[0]),
+        _actions.Add(new ItemAction("Open file", "\uE8E5", items => Open(items[0].Files[0]),
             One(i => i.Kind == ClipKind.File && i.Files.Length == 1 && (File.Exists(i.Files[0]) || Directory.Exists(i.Files[0])))));
-        _actions.Add(new ItemAction("نمایش در پوشه", "\uE8B7", items => Start("explorer.exe", $"/select,\"{items[0].Files[0]}\""),
+        _actions.Add(new ItemAction("Show in folder", "\uE8B7", items => Start("explorer.exe", $"/select,\"{items[0].Files[0]}\""),
             One(i => i.Kind == ClipKind.File && i.Files.Length > 0)));
-        _actions.Add(new ItemAction("کپی مسیر", "\uE8C8", items => PasteService.SetText(items[0].Text), One(i => i.Kind == ClipKind.File)));
+        _actions.Add(new ItemAction("Copy path", "\uE8C8", items => PasteService.SetText(items[0].Text), One(i => i.Kind == ClipKind.File)));
     }
 
     private static string? FirstLink(string text)
@@ -48,7 +48,7 @@ public partial class MainWindow
     {
         // Clipboard content is untrusted: ask before running programs or scripts.
         var risky = new[] { ".exe", ".bat", ".cmd", ".com", ".msi", ".ps1", ".vbs", ".js", ".scr", ".lnk", ".hta", ".reg" };
-        if (File.Exists(target) && risky.Contains(Path.GetExtension(target).ToLowerInvariant()) && !Dialogs.Confirm($"این فایل اجرایی است. اجرا شود؟\n{target}")) return;
+        if (File.Exists(target) && risky.Contains(Path.GetExtension(target).ToLowerInvariant()) && !Dialogs.Confirm($"This file is executable. Run it?\n{target}")) return;
         Start(target, "");
     }
 
@@ -58,7 +58,7 @@ public partial class MainWindow
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
             App.Log(ex);
-            Dialogs.Info("باز کردن این مورد ممکن نشد.");
+            Dialogs.Info("Could not open this item.");
         }
     }
 }

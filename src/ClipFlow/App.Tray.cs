@@ -14,7 +14,7 @@ public partial class App
         Tray = new TrayService();
         Monitor!.Captured += item =>
         {
-            if (Settings.ShowToast) Views.Toast.Show(item.Kind == ClipKind.Image ? "تصویر ذخیره شد" : "ذخیره شد: " + item.Preview);
+            if (Settings.ShowToast) Views.Toast.Show(item.Kind == ClipKind.Image ? "Image saved" : "Saved: " + item.Preview);
         };
         // Age limit and a safety backup while running in the background for days.
         _maintenance.Tick += (_, _) =>

@@ -38,7 +38,7 @@ internal static class FilePreview
     public static string Describe(string[] files)
     {
         var lines = files.Take(MaxFiles).Select(Line).ToList();
-        if (files.Length > MaxFiles) lines.Add($"و {files.Length - MaxFiles} مورد دیگر");
+        if (files.Length > MaxFiles) lines.Add($"and {files.Length - MaxFiles} more");
         return string.Join(Environment.NewLine + Environment.NewLine, lines);
     }
 
@@ -46,12 +46,12 @@ internal static class FilePreview
     {
         var name = Path.GetFileName(path.TrimEnd('\\'));
         string detail;
-        if (IsNetwork(path)) detail = "مسیر شبکه";
-        else if (Directory.Exists(path)) detail = "پوشه";
+        if (IsNetwork(path)) detail = "Network path";
+        else if (Directory.Exists(path)) detail = "Folder";
         else
         {
             var info = new FileInfo(path);
-            detail = info.Exists ? $"{Size(info.Length)}  |  {ItemView.Stamp(info.LastWriteTime)}" : "دیگر وجود ندارد";
+            detail = info.Exists ? $"{Size(info.Length)}  |  {ItemView.Stamp(info.LastWriteTime)}" : "No longer exists";
         }
         return $"{name}{Environment.NewLine}{detail}{Environment.NewLine}{path}";
     }

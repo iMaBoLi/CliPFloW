@@ -13,9 +13,9 @@ public partial class MainWindow
 
     private void InitSearch()
     {
-        _type = Combo("همه‌ی انواع", Enum.GetValues<ClipKind>().Select(ItemView.KindName).ToArray());
-        _date = Combo("همه‌ی زمان‌ها", "امروز", "دیروز", "۷ روز اخیر", "۳۰ روز اخیر", "تاریخ مشخص");
-        _sort = Combo("جدیدترین", "قدیمی‌ترین", "پراستفاده‌ترین");
+        _type = Combo("All types", Enum.GetValues<ClipKind>().Select(ItemView.KindName).ToArray());
+        _date = Combo("Any time", "Today", "Yesterday", "Last 7 days", "Last 30 days", "Date range");
+        _sort = Combo("Newest", "Oldest", "Most used");
         var from = new DatePicker { Width = 130, Margin = new Thickness(3), Visibility = Visibility.Collapsed };
         var to = new DatePicker { Width = 130, Margin = new Thickness(3), Visibility = Visibility.Collapsed };
         from.SelectedDateChanged += (_, _) => Refresh();
@@ -23,7 +23,7 @@ public partial class MainWindow
         _date.SelectionChanged += (_, _) => from.Visibility = to.Visibility = _date.SelectedIndex == 5 ? Visibility.Visible : Visibility.Collapsed;
         FilterBar.Children.Add(from);
         FilterBar.Children.Add(to);
-        _exact = new CheckBox { Content = "عبارت دقیق", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
+        _exact = new CheckBox { Content = "Exact phrase", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
         _exact.Click += (_, _) => Refresh();
         FilterBar.Children.Add(_exact);
 
@@ -66,7 +66,7 @@ public partial class MainWindow
     }
 
     /// <summary>Treats Arabic and Persian forms of the same letter as equal. Keeps the string length.</summary>
-    private static string Fold(string text) => Classifier.NormalizeDigits(text.Replace('ي', 'ی').Replace('ك', 'ک'));
+    private static string Fold(string text) => Classifier.NormalizeDigits(text.Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9'));
 
     private string[] Terms()
     {

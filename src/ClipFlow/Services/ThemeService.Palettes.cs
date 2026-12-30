@@ -8,7 +8,7 @@ public static partial class ThemeService
 {
     public static readonly (string Id, string Name)[] Palettes =
     {
-        ("teal", "فیروزه‌ای"), ("blue", "آبی"), ("violet", "بنفش"), ("rose", "سرخ")
+        ("teal", "Teal"), ("blue", "Blue"), ("violet", "Violet"), ("rose", "Rose")
     };
 
     private static readonly string[] PaletteKeys = { "Bg", "SurfaceAlt", "Surface", "Fg", "Line", "Primary", "OnPrimary", "Selected" };

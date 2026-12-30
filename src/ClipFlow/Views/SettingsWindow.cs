@@ -23,65 +23,65 @@ public sealed partial class SettingsWindow : ThemedWindow
 
     private SettingsWindow()
     {
-        Title = "تنظیمات";
+        Title = "Settings";
         Width = 620;
         Height = 660;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         _tabs.Background = System.Windows.Media.Brushes.Transparent;
 
-        var general = Tab("\uE713", "عمومی");
-        var theme = Choice(general, "تم", new[] { "هماهنگ با سیستم", "روشن", "تاریک" }, Array.IndexOf(new[] { "system", "light", "dark" }, _settings.Theme));
-        var palette = Choice(general, "رنگ برنامه", ThemeService.Palettes.Select(p => p.Name).ToArray(), Array.FindIndex(ThemeService.Palettes, p => p.Id == _settings.Palette));
+        var general = Tab("\uE713", "General");
+        var theme = Choice(general, "Theme", new[] { "Follow system", "Light", "Dark" }, Array.IndexOf(new[] { "system", "light", "dark" }, _settings.Theme));
+        var palette = Choice(general, "Accent color", ThemeService.Palettes.Select(p => p.Name).ToArray(), Array.FindIndex(ThemeService.Palettes, p => p.Id == _settings.Palette));
         _apply.Add(() => _settings.Palette = ThemeService.Palettes[palette.SelectedIndex].Id);
         _apply.Add(() => { _settings.Theme = new[] { "system", "light", "dark" }[theme.SelectedIndex]; ThemeService.Apply(_settings.Theme); });
-        Check(general, "اجرای خودکار همراه ویندوز", _settings.StartWithWindows, v => { _settings.StartWithWindows = v; StartupService.Set(v); });
-        Check(general, "با بستن پنجره در System Tray بماند", _settings.CloseToTray, v => _settings.CloseToTray = v);
-        Check(general, "اعلان هنگام ثبت مورد جدید", _settings.ShowToast, v => _settings.ShowToast = v);
+        Check(general, "Start with Windows", _settings.StartWithWindows, v => { _settings.StartWithWindows = v; StartupService.Set(v); });
+        Check(general, "Keep running in the system tray when closed", _settings.CloseToTray, v => _settings.CloseToTray = v);
+        Check(general, "Notify when a new item is saved", _settings.ShowToast, v => _settings.ShowToast = v);
 
-        var history = Tab("\uE81C", "تاریخچه");
-        Number(history, "حداکثر تعداد موارد (۰ = نامحدود)", _settings.HistoryLimit, v => _settings.HistoryLimit = v);
-        Number(history, "حداکثر حجم تاریخچه، مگابایت (۰ = نامحدود)", _settings.MaxHistoryMb, v => _settings.MaxHistoryMb = v);
-        Number(history, "حداکثر حجم هر مورد، مگابایت", _settings.MaxItemMb, v => _settings.MaxItemMb = v);
-        Number(history, "پاک‌سازی خودکار موارد قدیمی‌تر از چند روز (۰ = هرگز)", _settings.RetentionDays, v => _settings.RetentionDays = v);
-        history.Children.Add(Ui.Text("موارد سنجاق‌شده، علاقه‌مندی‌ها و مجموعه‌ها پاک نمی‌شوند.", 12, "Muted"));
-        history.Children.Add(Ui.Text("محل ذخیره‌ی اطلاعات", bold: true));
+        var history = Tab("\uE81C", "History");
+        Number(history, "Maximum number of items (0 = unlimited)", _settings.HistoryLimit, v => _settings.HistoryLimit = v);
+        Number(history, "Maximum history size in MB (0 = unlimited)", _settings.MaxHistoryMb, v => _settings.MaxHistoryMb = v);
+        Number(history, "Maximum size of one item in MB", _settings.MaxItemMb, v => _settings.MaxItemMb = v);
+        Number(history, "Delete items older than this many days (0 = never)", _settings.RetentionDays, v => _settings.RetentionDays = v);
+        history.Children.Add(Ui.Text("Pinned, favorite and collected items are never removed.", 12, "Muted"));
+        history.Children.Add(Ui.Text("Data folder", bold: true));
         var folder = new TextBox { Text = _settings.DataDirectory, IsReadOnly = true, FlowDirection = System.Windows.FlowDirection.LeftToRight };
         history.Children.Add(folder);
-        history.Children.Add(Ui.Button("\uE8B7", "انتخاب پوشه", () =>
+        history.Children.Add(Ui.Button("\uE8B7", "Choose folder", () =>
         {
             using var dialog = new WinForms.FolderBrowserDialog { SelectedPath = folder.Text };
             if (dialog.ShowDialog() == WinForms.DialogResult.OK) folder.Text = dialog.SelectedPath;
         }));
 
-        var privacy = Tab("\uEA18", "حریم خصوصی");
-        Check(privacy, "حالت خصوصی (توقف ثبت)", _settings.Paused, v => { if (v != _settings.Paused) App.Current.TogglePause(); });
-        Check(privacy, "رمزها، توکن‌ها، کدهای یک‌بارمصرف و شماره کارت ذخیره نشوند", _settings.SkipSensitive, v => _settings.SkipSensitive = v);
-        privacy.Children.Add(Ui.Text("برنامه‌های مستثنا (نام فایل اجرایی، هر خط یکی)", bold: true));
+        var privacy = Tab("\uEA18", "Privacy");
+        Check(privacy, "Private mode (pause capture)", _settings.Paused, v => { if (v != _settings.Paused) App.Current.TogglePause(); });
+        Check(privacy, "Never save passwords, tokens, one-time codes or card numbers", _settings.SkipSensitive, v => _settings.SkipSensitive = v);
+        privacy.Children.Add(Ui.Text("Excluded apps (executable name, one per line)", bold: true));
         var excluded = new TextBox { Text = string.Join(Environment.NewLine, _settings.ExcludedApps), AcceptsReturn = true, Height = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FlowDirection = System.Windows.FlowDirection.LeftToRight };
         privacy.Children.Add(excluded);
         _apply.Add(() => _settings.ExcludedApps = excluded.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList());
 
-        Check(privacy, "رمزگذاری اطلاعات ذخیره‌شده (AES-256، وابسته به حساب ویندوز شما)", _settings.Encrypt, v =>
+        Check(privacy, "Encrypt saved data (AES-256, tied to your Windows account)", _settings.Encrypt, v =>
         {
             try { App.Db.SetEncryption(v); }
             catch (Exception ex)
             {
                 App.Log(ex);
-                Dialogs.Info("تغییر رمزگذاری ناموفق بود؛ داده‌ها دست‌نخورده ماندند.", this);
+                Dialogs.Info("Changing encryption failed. Your data is unchanged.", this);
             }
         });
-        privacy.Children.Add(Ui.Text("اگر حساب ویندوز حذف شود، داده‌های رمزشده قابل بازیابی نیستند.", 12, "Muted"));
+        privacy.Children.Add(Ui.Text("If the Windows account is deleted, encrypted data cannot be recovered.", 12, "Muted"));
 
-        var keys = Tab("\uE765", "میانبرها");
-        keys.Children.Add(Ui.Text("روی کادر کلیک کنید و ترکیب کلید را فشار دهید. Backspace میانبر را خاموش می‌کند.", 12, "Muted"));
+        var keys = Tab("\uE765", "Shortcuts");
+        keys.Children.Add(Ui.Text("Click a box and press the key combination. Backspace turns the shortcut off.", 12, "Muted"));
         foreach (var definition in HotkeyService.Definitions) Hotkey(keys, definition);
 
-        DataTab(Tab("\uEDA2", "داده‌ها"));
+        DataTab(Tab("\uEDA2", "Data"));
         // [settings-extra]
 
         var buttons = new WrapPanel { Margin = new Thickness(10) };
-        buttons.Children.Add(Ui.Button("\uE73E", "ذخیره", () => Save(folder.Text), accent: true));
-        buttons.Children.Add(Ui.Button("\uE711", "انصراف", Close));
+        buttons.Children.Add(Ui.Button("\uE73E", "Save", () => Save(folder.Text), accent: true));
+        buttons.Children.Add(Ui.Button("\uE711", "Cancel", Close));
         var root = new DockPanel();
         DockPanel.SetDock(buttons, Dock.Bottom);
         root.Children.Add(buttons);
@@ -93,7 +93,7 @@ public sealed partial class SettingsWindow : ThemedWindow
         {
             _open = null;
             var failed = App.Current.Hotkeys?.Register();
-            if (failed is { Count: > 0 }) Dialogs.Info("این میانبرها توسط برنامه‌ی دیگری استفاده می‌شوند:\n" + string.Join("\n", failed));
+            if (failed is { Count: > 0 }) Dialogs.Info("These shortcuts are used by another program:\n" + string.Join("\n", failed));
         };
     }
 
@@ -106,14 +106,14 @@ public sealed partial class SettingsWindow : ThemedWindow
             try
             {
                 if (File.Exists(Path.Combine(folder, "clipflow.db")))
-                    moved = Dialogs.Confirm("در این پوشه تاریخچه‌ای هست. همان استفاده شود؟", this);
+                    moved = Dialogs.Confirm("This folder already has a history. Use it?", this);
                 else App.Db.CopyTo(folder);
                 if (moved) _settings.DataDirectory = folder;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
             {
                 App.Log(ex);
-                Dialogs.Info("انتقال به پوشه‌ی جدید ممکن نشد؛ محل قبلی حفظ شد.", this);
+                Dialogs.Info("Could not move to the new folder. The old location is still in use.", this);
                 moved = false;
             }
         }

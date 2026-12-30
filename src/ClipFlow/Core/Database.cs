@@ -68,7 +68,7 @@ public sealed partial class Database : IDisposable
         Run("CREATE TABLE IF NOT EXISTS stats(day TEXT PRIMARY KEY, copies INTEGER DEFAULT 0, pastes INTEGER DEFAULT 0)");
         if (Scalar("PRAGMA user_version") is long version && version == 0)
         {
-            foreach (var name in new[] { "برنامه‌نویسی", "کار", "اطلاعات شخصی", "متن‌های پرکاربرد" })
+            foreach (var name in new[] { "Programming", "Work", "Personal", "Frequently used" })
                 Run("INSERT INTO collections(name) VALUES($a)", name);
             Run("PRAGMA user_version=1");
         }

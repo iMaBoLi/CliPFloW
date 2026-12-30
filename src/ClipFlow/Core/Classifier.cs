@@ -17,7 +17,7 @@ public static class Classifier
         for (var i = 0; i < source.Length; i++)
         {
             var c = source[i];
-            span[i] = c is >= '۰' and <= '۹' ? (char)('0' + c - '۰') : c is >= '٠' and <= '٩' ? (char)('0' + c - '٠') : c;
+            span[i] = c is >= '\u06F0' and <= '\u06F9' ? (char)('0' + c - '\u06F0') : c is >= '\u0660' and <= '\u0669' ? (char)('0' + c - '\u0660') : c;
         }
     });
 

@@ -10,7 +10,7 @@ public sealed class TextToolsWindow : ThemedWindow
 {
     public TextToolsWindow(string text)
     {
-        Title = "ابزارهای متن";
+        Title = "Text tools";
         Width = 860;
         Height = 620;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -37,24 +37,24 @@ public sealed class TextToolsWindow : ThemedWindow
                     }
                     catch (Exception ex) when (ex is FormatException or System.Text.Json.JsonException or ArgumentException or UriFormatException)
                     {
-                        status.Text = $"«{tool.Name}» روی این متن قابل اجرا نیست.";
+                        status.Text = $"\"{tool.Name}\" cannot be applied to this text.";
                     }
                 }));
             tools.Children.Add(wrap);
         }
 
         var buttons = new WrapPanel();
-        buttons.Children.Add(Ui.Button("\uE8C8", "کپی نتیجه", () => { if (PasteService.SetText(editor.Text)) status.Text = "کپی شد."; }, accent: true));
-        buttons.Children.Add(Ui.Button("\uE74E", "ذخیره در تاریخچه", () =>
+        buttons.Children.Add(Ui.Button("\uE8C8", "Copy result", () => { if (PasteService.SetText(editor.Text)) status.Text = "Copied."; }, accent: true));
+        buttons.Children.Add(Ui.Button("\uE74E", "Save to history", () =>
         {
             if (editor.Text.Length == 0) return;
             var bytes = System.Text.Encoding.UTF8.GetBytes(editor.Text);
             var item = new ClipItem { Text = editor.Text, Kind = Classifier.Classify(editor.Text), SourceApp = "ClipFlow", Size = bytes.Length };
             item.Hash = (int)item.Kind + ":" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
             App.Db.Add(item);
-            status.Text = "ذخیره شد.";
+            status.Text = "Saved.";
         }));
-        buttons.Children.Add(Ui.Button("\uE7A7", "برگشت", () => { if (history.Count > 0) editor.Text = history.Pop(); }));
+        buttons.Children.Add(Ui.Button("\uE7A7", "Undo", () => { if (history.Count > 0) editor.Text = history.Pop(); }));
 
         var grid = new Grid { Margin = new Thickness(14) };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(330) });

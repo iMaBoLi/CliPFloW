@@ -11,7 +11,7 @@ public partial class MainWindow
             // Oldest first matches the order things were copied.
             new MultiPasteWindow(items.OrderBy(i => i.CreatedAt).ToList()) { Owner = this }.Show();
         }, items => items.Count > 1));
-        _actions.Add(new ItemAction("پیست در برنامه‌ی قبلی", "\uE77F", async items =>
+        _actions.Add(new ItemAction("Paste into previous app", "\uE77F", async items =>
         {
             var target = ForegroundTracker.LastExternal;
             var item = items[0];

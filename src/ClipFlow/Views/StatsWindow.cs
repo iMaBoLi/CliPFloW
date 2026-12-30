@@ -8,7 +8,7 @@ public sealed class StatsWindow : ThemedWindow
 {
     public StatsWindow()
     {
-        Title = "آمار استفاده";
+        Title = "Usage statistics";
         Width = 560;
         Height = 660;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -20,8 +20,8 @@ public sealed class StatsWindow : ThemedWindow
         var totals = new WrapPanel();
         foreach (var (value, label) in new[]
         {
-            (days.Sum(d => d.Copies), "کل کپی‌ها"), (days.Sum(d => d.Pastes), "استفاده‌ی مجدد"),
-            (today?.Copies ?? 0, "کپی امروز"), (items.Count, "موارد ذخیره‌شده")
+            (days.Sum(d => d.Copies), "Total copies"), (days.Sum(d => d.Pastes), "Reuses"),
+            (today?.Copies ?? 0, "Copied today"), (items.Count, "Saved items")
         })
         {
             var box = new StackPanel { Width = 116, Margin = new Thickness(0, 0, 10, 10) };
@@ -30,14 +30,14 @@ public sealed class StatsWindow : ThemedWindow
             totals.Children.Add(box);
         }
         panel.Children.Add(totals);
-        panel.Children.Add(Ui.Text($"حجم تاریخچه: {items.Sum(i => i.Size) / 1048576.0:N1} مگابایت", 13, "Muted"));
+        panel.Children.Add(Ui.Text($"History size: {items.Sum(i => i.Size) / 1048576.0:N1} MB", 13, "Muted"));
 
-        Section(panel, "کپی‌های ۱۴ روز اخیر", Enumerable.Range(0, 14).Select(n => DateTime.Today.AddDays(-n))
+        Section(panel, "Copies in the last 14 days", Enumerable.Range(0, 14).Select(n => DateTime.Today.AddDays(-n))
             .Select(day => (ItemView.Stamp(day)[..10], days.FirstOrDefault(d => d.Day == day)?.Copies ?? 0)));
-        Section(panel, "انواع محتوا", items.GroupBy(i => i.Kind).OrderByDescending(g => g.Count()).Select(g => (ItemView.KindName(g.Key), g.Count())));
-        Section(panel, "پراستفاده‌ترین موارد", items.Where(i => i.UseCount > 0).OrderByDescending(i => i.UseCount).Take(10)
+        Section(panel, "Content types", items.GroupBy(i => i.Kind).OrderByDescending(g => g.Count()).Select(g => (ItemView.KindName(g.Key), g.Count())));
+        Section(panel, "Most used items", items.Where(i => i.UseCount > 0).OrderByDescending(i => i.UseCount).Take(10)
             .Select(i => (Short(i.Preview), i.UseCount)));
-        Section(panel, "برنامه‌های مبدأ", items.Where(i => i.SourceApp.Length > 0).GroupBy(i => i.SourceApp)
+        Section(panel, "Source apps", items.Where(i => i.SourceApp.Length > 0).GroupBy(i => i.SourceApp)
             .OrderByDescending(g => g.Count()).Take(8).Select(g => (g.Key, g.Count())));
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     }
@@ -54,7 +54,7 @@ public sealed class StatsWindow : ThemedWindow
         var heading = Ui.Text(title, 15, "Fg", true);
         heading.Margin = new Thickness(0, 18, 0, 6);
         panel.Children.Add(heading);
-        if (list.Count == 0) { panel.Children.Add(Ui.Text("هنوز داده‌ای نیست.", 12, "Muted")); return; }
+        if (list.Count == 0) { panel.Children.Add(Ui.Text("No data yet.", 12, "Muted")); return; }
         var max = Math.Max(1, list.Max(r => r.Value));
         foreach (var (label, value) in list)
         {

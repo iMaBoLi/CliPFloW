@@ -30,7 +30,7 @@ public sealed class QuickPanel : ThemedWindow
         _list.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "Card");
         ScrollViewer.SetHorizontalScrollBarVisibility(_list, ScrollBarVisibility.Disabled);
 
-        var hint = Ui.Text("Enter پیست  |  Ctrl+1…9 پیست مستقیم  |  Esc بستن", 11, "Muted");
+        var hint = Ui.Text("Enter paste  |  Ctrl+1…9 direct paste  |  Esc close", 11, "Muted");
         var root = new DockPanel { Margin = new Thickness(8) };
         DockPanel.SetDock(_search, Dock.Top);
         DockPanel.SetDock(hint, Dock.Bottom);
@@ -68,10 +68,10 @@ public sealed class QuickPanel : ThemedWindow
 
     private void Fill(long keep = 0)
     {
-        var query = Classifier.NormalizeDigits(_search.Text.Trim().Replace('ي', 'ی').Replace('ك', 'ک'));
+        var query = Classifier.NormalizeDigits(_search.Text.Trim().Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9'));
         _list.Items.Clear();
         var items = App.Db.Items
-            .Where(i => query.Length == 0 || Classifier.NormalizeDigits(i.Text.Replace('ي', 'ی').Replace('ك', 'ک')).Contains(query, StringComparison.OrdinalIgnoreCase))
+            .Where(i => query.Length == 0 || Classifier.NormalizeDigits(i.Text.Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9')).Contains(query, StringComparison.OrdinalIgnoreCase))
             .OrderByDescending(i => i.Pinned).ThenByDescending(i => i.CreatedAt).Take(50);
         var number = 1;
         foreach (var item in items)

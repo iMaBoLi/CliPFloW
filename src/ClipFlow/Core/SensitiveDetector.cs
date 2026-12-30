@@ -9,10 +9,10 @@ public static class SensitiveDetector
         @"-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{40,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}|xox[abprs]-[\w-]{10,}|eyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}|\d{8,10}:AA[\w-]{32,})",
         RegexOptions.Compiled);
     private static readonly Regex Assignment = new(
-        @"(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|رمز عبور|گذرواژه)\s*[:=]\s*\S{4,}|://[^/\s:@]+:[^/\s@]+@",
+        @"(password|passwd|pwd|secret|api[_-]?key|access[_-]?token|\u0631\u0645\u0632 \u0639\u0628\u0648\u0631|\u06AF\u0630\u0631\u0648\u0627\u0698\u0647)\s*[:=]\s*\S{4,}|://[^/\s:@]+:[^/\s@]+@",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex OtpMessage = new(
-        @"(otp|one[- ]time|verification code|security code|رمز پویا|رمز یک ?بار|کد تایید|کد تأیید|کد ورود|کد فعال)\D{0,60}\d{4,8}|\d{4,8}\D{0,20}(is your .{0,20}code)",
+        @"(otp|one[- ]time|verification code|security code|\u0631\u0645\u0632 \u067E\u0648\u06CC\u0627|\u0631\u0645\u0632 \u06CC\u06A9 ?\u0628\u0627\u0631|\u06A9\u062F \u062A\u0627\u06CC\u06CC\u062F|\u06A9\u062F \u062A\u0623\u06CC\u06CC\u062F|\u06A9\u062F \u0648\u0631\u0648\u062F|\u06A9\u062F \u0641\u0639\u0627\u0644)\D{0,60}\d{4,8}|\d{4,8}\D{0,20}(is your .{0,20}code)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     public static bool IsSensitive(string text)
