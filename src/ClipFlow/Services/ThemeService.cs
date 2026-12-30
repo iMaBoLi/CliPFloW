@@ -7,7 +7,7 @@ using Microsoft.Win32;
 namespace ClipFlow.Services;
 
 /// <summary>Light, dark and system themes, plus the Windows 11 acrylic backdrop.</summary>
-public static class ThemeService
+public static partial class ThemeService
 {
     private static string _mode = "system";
     private static bool _listening;
@@ -21,6 +21,7 @@ public static class ThemeService
         var dictionaries = System.Windows.Application.Current.Resources.MergedDictionaries;
         dictionaries.Clear();
         dictionaries.Add(Load(IsDark ? "Dark" : "Light"));
+        if (PaletteFor(App.Settings.Palette, IsDark) is { } palette) dictionaries.Add(palette);
         dictionaries.Add(Load("Styles"));
         foreach (Window window in System.Windows.Application.Current.Windows) ApplyBackdrop(window);
 

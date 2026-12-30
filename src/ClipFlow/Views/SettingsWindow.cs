@@ -31,6 +31,8 @@ public sealed partial class SettingsWindow : ThemedWindow
 
         var general = Tab("\uE713", "عمومی");
         var theme = Choice(general, "تم", new[] { "هماهنگ با سیستم", "روشن", "تاریک" }, Array.IndexOf(new[] { "system", "light", "dark" }, _settings.Theme));
+        var palette = Choice(general, "رنگ برنامه", ThemeService.Palettes.Select(p => p.Name).ToArray(), Array.FindIndex(ThemeService.Palettes, p => p.Id == _settings.Palette));
+        _apply.Add(() => _settings.Palette = ThemeService.Palettes[palette.SelectedIndex].Id);
         _apply.Add(() => { _settings.Theme = new[] { "system", "light", "dark" }[theme.SelectedIndex]; ThemeService.Apply(_settings.Theme); });
         Check(general, "اجرای خودکار همراه ویندوز", _settings.StartWithWindows, v => { _settings.StartWithWindows = v; StartupService.Set(v); });
         Check(general, "با بستن پنجره در System Tray بماند", _settings.CloseToTray, v => _settings.CloseToTray = v);

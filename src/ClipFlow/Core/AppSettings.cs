@@ -6,6 +6,7 @@ public sealed class AppSettings
 {
     public string DataDirectory { get; set; } = DefaultDirectory;
     public string Theme { get; set; } = "system";
+    public string Palette { get; set; } = "teal";
     public int HistoryLimit { get; set; } = 1000;
     public int MaxHistoryMb { get; set; } = 500;
     public int MaxItemMb { get; set; } = 20;
