@@ -193,6 +193,22 @@ public sealed class Database : IDisposable
         if (doomed.Count > 0) Delete(doomed);
     }
 
+    public void AddCollection(string name)
+    {
+        Run("INSERT INTO collections(name) VALUES($a)", name);
+        Collections.Add(new ClipCollection((long)Scalar("SELECT last_insert_rowid()")!, name));
+        Changed?.Invoke();
+    }
+
+    public void DeleteCollection(ClipCollection collection)
+    {
+        Run("DELETE FROM item_collections WHERE collection=$a", collection.Id);
+        Run("DELETE FROM collections WHERE id=$a", collection.Id);
+        Collections.Remove(collection);
+        foreach (var item in _items) item.Collections.Remove(collection.Id);
+        Changed?.Invoke();
+    }
+
     public byte[]? ReadImage(ClipItem item)
     {
         if (item.ImagePath == null) return null;

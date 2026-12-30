@@ -32,6 +32,7 @@ public partial class MainWindow : ThemedWindow
         InitCore();
         InitSearch();
         InitPins();
+        InitCollections();
         // [features]
 
         Nav.SelectionChanged += (_, _) =>
