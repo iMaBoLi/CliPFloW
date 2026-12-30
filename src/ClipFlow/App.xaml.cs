@@ -11,6 +11,8 @@ public partial class App : System.Windows.Application
     public static AppSettings Settings { get; private set; } = null!;
     public static Database Db { get; private set; } = null!;
 
+    public Services.ClipboardMonitor? Monitor { get; private set; }
+
     public static new App Current => (App)System.Windows.Application.Current;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -34,11 +36,13 @@ public partial class App : System.Windows.Application
         Services.ThemeService.Apply(Settings.Theme);
         Db = new Database(Settings, new PlainProtector());
         Db.Trim();
+        Monitor = new Services.ClipboardMonitor();
         // [startup]
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        Monitor?.Dispose();
         // [exit]
         if (Db != null)
         {
