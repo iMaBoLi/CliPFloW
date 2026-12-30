@@ -17,5 +17,7 @@ public class ThemedWindow : Window
         FontSize = 14;
         Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/clipflow.ico"));
         SourceInitialized += (_, _) => Services.ThemeService.ApplyBackdrop(this);
+        // Every window and panel eases in each time it is shown.
+        IsVisibleChanged += (_, _) => { if (IsVisible && Content is UIElement content) Motion.Enter(content); };
     }
 }

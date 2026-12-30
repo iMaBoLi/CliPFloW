@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media.Animation;
 using ClipFlow.Core;
 using ClipFlow.Services;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
@@ -65,8 +64,6 @@ public sealed class QuickPanel : ThemedWindow
         Activate();
         Services.Native.SetForegroundWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle);
         _search.Focus();
-        if (SystemParameters.ClientAreaAnimation)
-            BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)));
     }
 
     private void Fill(long keep = 0)

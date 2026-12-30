@@ -24,6 +24,7 @@ public partial class MainWindow : ThemedWindow
     private readonly System.Collections.ObjectModel.ObservableCollection<ItemView> _visible = new();
     private string _navKey = "all";
     private bool _refreshQueued, _rebuildingNav;
+    private long _previewId;
 
     public MainWindow()
     {
@@ -164,6 +165,9 @@ public partial class MainWindow : ThemedWindow
             ClipKind.File => FilePreview.Image(single.Files),
             _ => null
         };
+        // Fade only when another item is chosen, not on every refresh while searching.
+        if (single != null && single.Id != _previewId) Motion.Enter((UIElement)PreviewImageHost.Parent, 0, 120);
+        _previewId = single?.Id ?? _previewId;
         PreviewImage.Source = image;
         PreviewImageHost.Visibility = image != null ? Visibility.Visible : Visibility.Collapsed;
         PreviewText.Visibility = image != null ? Visibility.Collapsed : Visibility.Visible;
