@@ -144,3 +144,27 @@ public sealed partial class Database
         return added.Count;
     }
 }
+
+/// <summary>Complete wipe.</summary>
+public sealed partial class Database
+{
+    /// <summary>Removes every item, image, collection, template and statistic, and the old copies on disk.
+    /// The app must restart afterwards; default collections are created again then.</summary>
+    public void Wipe()
+    {
+        Transaction(() =>
+        {
+            foreach (var table in new[] { "item_collections", "items", "collections", "templates", "stats" })
+                Run($"DELETE FROM {table}");
+            Run("PRAGMA user_version=0");
+        });
+        _items.Clear();
+        Collections.Clear();
+        _settings.Categories.Clear();
+        _settings.Save();
+        Run("VACUUM");
+        Run("PRAGMA wal_checkpoint(TRUNCATE)");
+        foreach (var file in Directory.GetFiles(ImageDirectory)) File.Delete(file);
+        foreach (var file in Directory.GetFiles(_settings.DataDirectory, "clipflow.db.*")) File.Delete(file);
+    }
+}

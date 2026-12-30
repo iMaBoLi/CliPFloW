@@ -75,13 +75,17 @@ public partial class App : System.Windows.Application
         _main.Activate();
     }
 
+    private static string LogDirectory =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClipFlow");
+
+    public static void ClearLog() => File.Delete(Path.Combine(LogDirectory, "error.log"));
+
     public static void Log(Exception ex)
     {
         try
         {
-            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClipFlow");
-            Directory.CreateDirectory(dir);
-            File.AppendAllText(Path.Combine(dir, "error.log"), $"{DateTime.Now:s} {ex}{Environment.NewLine}");
+            Directory.CreateDirectory(LogDirectory);
+            File.AppendAllText(Path.Combine(LogDirectory, "error.log"), $"{DateTime.Now:s} {ex}{Environment.NewLine}");
         }
         catch (IOException) { }
     }

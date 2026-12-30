@@ -19,6 +19,33 @@ public sealed partial class SettingsWindow
         buttons.Children.Add(Ui.Button("\uEDE1", "خروجی گرفتن", Export));
         buttons.Children.Add(Ui.Button("\uE896", "بازیابی از فایل", Import));
         panel.Children.Add(buttons);
+
+        var heading = Ui.Text("پاک‌سازی کامل", brush: "Danger", bold: true);
+        heading.Margin = new System.Windows.Thickness(0, 24, 0, 0);
+        panel.Children.Add(heading);
+        panel.Children.Add(Ui.Text("همه‌ی تاریخچه، تصاویر، مجموعه‌ها، دسته‌ها، قالب‌ها و آمار حذف می‌شوند. برگشت ندارد. تنظیمات و فایل‌هایی که خودتان خروجی گرفته‌اید می‌مانند.", 12, "Muted"));
+        var wipe = Ui.Button("\uE74D", "پاک‌سازی همه‌ی داده‌ها", Wipe);
+        wipe.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
+        wipe.SetResourceReference(ForegroundProperty, "Danger");
+        panel.Children.Add(wipe);
+    }
+
+    private void Wipe()
+    {
+        if (!Dialogs.Confirm("همه‌ی داده‌های ClipFlow برای همیشه حذف شوند؟ برنامه دوباره اجرا می‌شود.", this)) return;
+        try
+        {
+            App.Db.Wipe();
+            App.ClearLog();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            App.Log(ex);
+            Dialogs.Info("پاک‌سازی کامل نشد. برنامه‌های دیگری که به پوشه‌ی داده دسترسی دارند را ببندید و دوباره تلاش کنید.", this);
+            return;
+        }
+        Close();
+        App.Current.Restart();
     }
 
     private void Export()
