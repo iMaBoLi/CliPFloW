@@ -43,6 +43,7 @@ public partial class App
     {
         Settings.Paused = !Settings.Paused;
         Settings.Save();
+        Tray?.Update();
         // [pause-changed]
     }
 }

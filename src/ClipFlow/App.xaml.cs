@@ -46,6 +46,7 @@ public partial class App : System.Windows.Application
     {
         Monitor?.Dispose();
         Hotkeys?.Dispose();
+        Tray?.Dispose();
         // [exit]
         if (Db != null)
         {
@@ -63,7 +64,7 @@ public partial class App : System.Windows.Application
             _main.Closed += (_, _) =>
             {
                 _main = null;
-                Shutdown();
+                if (!Settings.CloseToTray) Shutdown();
             };
         }
         _main.Show();

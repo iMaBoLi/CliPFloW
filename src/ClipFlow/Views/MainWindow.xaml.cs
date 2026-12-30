@@ -81,8 +81,7 @@ public partial class MainWindow : ThemedWindow
         Button pause = null!;
         pause = AddHeaderButton("\uE769", "توقف ثبت تاریخچه", () =>
         {
-            App.Settings.Paused = !App.Settings.Paused;
-            App.Settings.Save();
+            App.Current.TogglePause();
             UpdatePause(pause);
             Refresh();
         });
