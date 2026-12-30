@@ -5,6 +5,7 @@ namespace ClipFlow;
 
 public partial class App : System.Windows.Application
 {
+    private Views.MainWindow? _main;
     private Mutex? _mutex;
     private EventWaitHandle? _showSignal;
 
@@ -37,7 +38,8 @@ public partial class App : System.Windows.Application
         Db = new Database(Settings, new PlainProtector());
         Db.Trim();
         Monitor = new Services.ClipboardMonitor();
-        // [startup]
+        if (!e.Args.Contains("--minimized")) ShowMain();
+        // [after-main]
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -54,7 +56,18 @@ public partial class App : System.Windows.Application
 
     public void ShowMain()
     {
-        // [show-main]
+        if (_main == null)
+        {
+            _main = new Views.MainWindow();
+            _main.Closed += (_, _) =>
+            {
+                _main = null;
+                Shutdown();
+            };
+        }
+        _main.Show();
+        if (_main.WindowState == WindowState.Minimized) _main.WindowState = WindowState.Normal;
+        _main.Activate();
     }
 
     public static void Log(Exception ex)

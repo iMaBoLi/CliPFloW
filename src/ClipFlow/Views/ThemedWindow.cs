@@ -1,0 +1,21 @@
+using System.Windows;
+using System.Windows.Media;
+
+namespace ClipFlow.Views;
+
+/// <summary>Shared window look: theme colors, acrylic backdrop, right-to-left layout.</summary>
+public class ThemedWindow : Window
+{
+    public ThemedWindow()
+    {
+        FlowDirection = System.Windows.FlowDirection.RightToLeft;
+        UseLayoutRounding = true;
+        TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
+        SetResourceReference(BackgroundProperty, "Bg");
+        SetResourceReference(ForegroundProperty, "Fg");
+        SetResourceReference(FontFamilyProperty, "UiFont");
+        FontSize = 14;
+        Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Assets/clipflow.ico"));
+        SourceInitialized += (_, _) => Services.ThemeService.ApplyBackdrop(this);
+    }
+}
