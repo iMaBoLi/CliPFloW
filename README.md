@@ -3,19 +3,19 @@
 </p>
 
 <p align="center">
-  A fast, private clipboard manager for Windows. It works fully offline and needs no account.
+  A tiny, fast, private clipboard manager for Windows. It works fully offline and needs no account.
 </p>
 
 <p align="center">
   <a href="https://github.com/iMaBoLi/CliPFloW/releases/latest"><img src="https://img.shields.io/github/v/release/iMaBoLi/CliPFloW?color=2DD4BF&label=download" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0E7490" alt="Windows 10 and 11">
-  <img src="https://img.shields.io/badge/.NET-8-512BD4" alt=".NET 8">
+  <img src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4" alt=".NET Framework 4.8">
 </p>
 
 ## Download
 
 1. Get `ClipFlow-0.1.0-win-x64.exe` from [Releases](https://github.com/iMaBoLi/CliPFloW/releases/latest).
-2. Run it. There is no installer and .NET is included.
+2. Run it. There is no installer and nothing else to install.
 
 The file is not code-signed, so Windows SmartScreen may warn you. Choose **More info**, then **Run anyway**.
 
@@ -24,7 +24,7 @@ The file is not code-signed, so Windows SmartScreen may warn you. Choose **More 
 | | |
 |---|---|
 | **Capture** | Text, links, code, email addresses, phone numbers, images and files, with time and source app |
-| **Find** | Instant search, exact phrase, type and date filters, three sort orders |
+| **Find** | One list for everything you copy, instant search, exact phrase, date filter, three sort orders |
 | **Organize** | Pins, favorites, collections and custom categories |
 | **Transform** | Case, cleanup, line sorting, Base64, URL, HTML, Hex and JSON tools |
 | **Paste** | Quick panel, quick paste slots, Multi Paste and reusable templates |
@@ -51,12 +51,10 @@ History is stored in `%AppData%\ClipFlow` (you can choose another folder). Nothi
 
 ## Build from source
 
-Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows.
+Requires the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). The app targets .NET Framework 4.8, which is part of Windows 10 and 11, and uses the SQLite that Windows ships.
 
 ```
-dotnet run --project src
+dotnet build src -c Release
 ```
 
-```
-dotnet publish src -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish
-```
+The result is a single small file: `src/bin/Release/net48/ClipFlow.exe`.
