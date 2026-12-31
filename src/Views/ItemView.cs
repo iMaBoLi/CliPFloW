@@ -14,7 +14,7 @@ public sealed class ItemView
     public ClipItem Item { get; }
     public string Title => Item.Preview;
     public string Glyph => GlyphFor(Item.Kind);
-    public string Meta => string.Join("  |  ", new[] { KindName(Item.Kind), Stamp(Item.CreatedAt), Item.SourceApp, Item.Category }.Where(s => s.Length > 0));
+    public string Meta => string.Join("  |  ", new[] { Stamp(Item.CreatedAt), Item.SourceApp, Item.Category }.Where(s => s.Length > 0));
     public string Badges => (Item.Pinned ? "\uE718 " : "") + (Item.Favorite ? "\uE735" : "");
     public string Slot => Item.QuickSlot > 0 ? Item.QuickSlot.ToString() : "";
     public BitmapImage? Thumbnail => Item.Kind == ClipKind.Image ? _thumbnail ??= Services.PasteService.LoadImage(Item, 320) : null;

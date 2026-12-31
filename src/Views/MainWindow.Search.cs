@@ -8,12 +8,11 @@ namespace ClipFlow.Views;
 
 public partial class MainWindow
 {
-    private ComboBox _date = null!, _type = null!, _sort = null!;
+    private ComboBox _date = null!, _sort = null!;
     private CheckBox _exact = null!;
 
     private void InitSearch()
     {
-        _type = Combo("All types", Enum.GetValues(typeof(ClipKind)).Cast<ClipKind>().Select(ItemView.KindName).ToArray());
         _date = Combo("Any time", "Today", "Yesterday", "Last 7 days", "Last 30 days", "Date range");
         _sort = Combo("Newest", "Oldest", "Most used");
         var from = new DatePicker { Width = 130, Margin = new Thickness(3), Visibility = Visibility.Collapsed };
@@ -29,7 +28,6 @@ public partial class MainWindow
 
         _pipeline.Add(items =>
         {
-            if (_type.SelectedIndex > 0) items = items.Where(i => (int)i.Kind == _type.SelectedIndex - 1);
             var today = DateTime.Today;
             var (start, end) = _date.SelectedIndex switch
             {
@@ -52,6 +50,7 @@ public partial class MainWindow
                 _ => items.OrderByDescending(i => i.CreatedAt)
             };
         });
+        AddHeaderButton("\uE71C", "Filter and sort", () => FilterPopup.IsOpen = true);
         List.AddHandler(FrameworkElement.LoadedEvent, new RoutedEventHandler(OnTitleLoaded), true);
     }
 

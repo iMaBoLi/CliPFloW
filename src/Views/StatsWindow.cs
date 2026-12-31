@@ -34,7 +34,6 @@ public sealed class StatsWindow : ThemedWindow
 
         Section(panel, "Copies in the last 14 days", Enumerable.Range(0, 14).Select(n => DateTime.Today.AddDays(-n))
             .Select(day => (ItemView.Stamp(day)[..10], days.FirstOrDefault(d => d.Day == day)?.Copies ?? 0)));
-        Section(panel, "Content types", items.GroupBy(i => i.Kind).OrderByDescending(g => g.Count()).Select(g => (ItemView.KindName(g.Key), g.Count())));
         Section(panel, "Most used items", items.Where(i => i.UseCount > 0).OrderByDescending(i => i.UseCount).Take(10)
             .Select(i => (Short(i.Preview), i.UseCount)));
         Section(panel, "Source apps", items.Where(i => i.SourceApp.Length > 0).GroupBy(i => i.SourceApp)

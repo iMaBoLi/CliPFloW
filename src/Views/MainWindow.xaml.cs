@@ -47,6 +47,7 @@ public partial class MainWindow : ThemedWindow
         {
             if (_rebuildingNav || Nav.SelectedItem is not ListBoxItem { Tag: NavEntry entry }) return;
             _navKey = entry.Key;
+            FilterPopup.IsOpen = false;
             Refresh();
         };
         SearchBox.TextChanged += (_, _) => Refresh();
@@ -69,7 +70,7 @@ public partial class MainWindow : ThemedWindow
         _navProviders.Add(() => new[]
         {
             new NavEntry("all", "\uE81C", "All", _ => true),
-        }.Concat(Enum.GetValues(typeof(ClipKind)).Cast<ClipKind>().Select(k => new NavEntry("kind:" + k, ItemView.GlyphFor(k), ItemView.KindName(k), i => i.Kind == k))));
+        });
 
         _actions.Add(new ItemAction("Copy", "\uE8C8", items =>
         {
@@ -174,7 +175,7 @@ public partial class MainWindow : ThemedWindow
         PreviewText.Text = (single?.Kind == ClipKind.File ? FilePreview.Describe(single.Files) : single?.Text) ?? (selected.Count > 1 ? $"{selected.Count} items selected" : "Select an item.");
         PreviewText.FontFamily = (System.Windows.Media.FontFamily)FindResource(single?.Kind == ClipKind.Code ? "CodeFont" : "UiFont");
         PreviewMeta.Text = single == null ? "" :
-            $"{ItemView.KindName(single.Kind)}  |  {ItemView.Stamp(single.CreatedAt)}  |  {single.SourceApp}  |  used {single.UseCount} times";
+            $"{ItemView.Stamp(single.CreatedAt)}  |  {single.SourceApp}  |  used {single.UseCount} times";
 
         ActionBar.Children.Clear();
         if (selected.Count > 0)

@@ -11,8 +11,6 @@ public partial class MainWindow
         _navProviders.Add(() => App.Db.Collections.Select(c =>
             new NavEntry("col:" + c.Id, "\uE8F1", c.Name, i => i.Collections.Contains(c.Id))));
         _navProviders.Add(() => App.Settings.Categories.Select(c => new NavEntry("cat:" + c, "\uE8EC", c, i => i.Category == c)));
-        _navProviders.Add(() => App.Db.Items.Select(i => i.SourceApp).Where(a => a.Length > 0).Distinct().OrderBy(a => a)
-            .Select(a => new NavEntry("app:" + a, "\uE71D", a, i => i.SourceApp == a)));
 
         _actions.Add(new ItemAction("Collections", "\uE8F1", ShowCollectionMenu));
         _actions.Add(new ItemAction("Category", "\uE8EC", ShowCategoryMenu));

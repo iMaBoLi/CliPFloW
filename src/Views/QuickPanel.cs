@@ -77,10 +77,6 @@ public sealed class QuickPanel : ThemedWindow
         foreach (var item in items)
         {
             var row = new DockPanel();
-            var icon = Ui.Icon(ItemView.GlyphFor(item.Kind));
-            icon.SetResourceReference(TextBlock.ForegroundProperty, "Primary");
-            DockPanel.SetDock(icon, Dock.Left);
-            row.Children.Add(icon);
             var badge = item.Pinned ? Ui.Icon("\uE718", 12) : null;
             var key = Ui.Text(number <= 9 ? number.ToString() : "", 11, "Muted");
             DockPanel.SetDock(key, Dock.Right);
@@ -93,7 +89,7 @@ public sealed class QuickPanel : ThemedWindow
                 row.Children.Add(badge);
             }
             var line = item.Preview.ReplaceLineEndings(" ");
-            row.Children.Add(new TextBlock { Text = line, Margin = new Thickness(10, 0, 6, 0), TextTrimming = TextTrimming.CharacterEllipsis });
+            row.Children.Add(new TextBlock { Text = line, Margin = new Thickness(2, 0, 6, 0), TextTrimming = TextTrimming.CharacterEllipsis });
             var container = new ListBoxItem { Content = row, Tag = item, ToolTip = line.Length > 50 ? item.Preview : null };
             _list.Items.Add(container);
             if (item.Id == keep) _list.SelectedItem = container;
