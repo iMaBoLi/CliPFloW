@@ -5,10 +5,16 @@ namespace ClipFlow.Core;
 public sealed class AppSettings
 {
     public string DataDirectory { get; set; } = DefaultDirectory;
-    public string Theme { get; set; } = "dark";
+    public string Theme { get; set; } = "ink";
+    /// <summary>"#RRGGBB", or empty for the theme's own accent.</summary>
+    public string Accent { get; set; } = "";
+    public bool Compact { get; set; }
+    public bool SidebarCollapsed { get; set; }
+    public double InspectorWidth { get; set; } = 340;
+    public double SidebarWidth { get; set; } = 210;
+    public bool Onboarded { get; set; }
     public bool WinV { get; set; } = true;
     public int Look { get; set; }
-    public string Palette { get; set; } = "teal";
     public int HistoryLimit { get; set; } = 1000;
     public int MaxHistoryMb { get; set; } = 500;
     public int MaxItemMb { get; set; } = 20;

@@ -29,8 +29,8 @@ public sealed class Toast : ThemedWindow
         Topmost = true;
         Width = 320;
         Height = 68;
-        _card.SetResourceReference(Border.BackgroundProperty, "Panel");
-        _card.SetResourceReference(Border.BorderBrushProperty, "Aurora");
+        _card.SetResourceReference(Border.BackgroundProperty, "Surface");
+        _card.SetResourceReference(Border.BorderBrushProperty, "Primary");
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 14, 0) };
         _text.Margin = new Thickness(12, 0, 0, 0);
         row.Children.Add(Logo.Create(24));

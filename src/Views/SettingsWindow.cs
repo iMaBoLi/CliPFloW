@@ -30,10 +30,9 @@ public sealed partial class SettingsWindow : ThemedWindow
         _tabs.Background = System.Windows.Media.Brushes.Transparent;
 
         var general = Tab("\uE713", "General");
-        var theme = Choice(general, "Theme", new[] { "Follow system", "Light", "Dark" }, Array.IndexOf(new[] { "system", "light", "dark" }, _settings.Theme));
-        var palette = Choice(general, "Accent color", ThemeService.Palettes.Select(p => p.Name).ToArray(), Array.FindIndex(ThemeService.Palettes, p => p.Id == _settings.Palette));
-        _apply.Add(() => _settings.Palette = ThemeService.Palettes[palette.SelectedIndex].Id);
-        _apply.Add(() => { _settings.Theme = new[] { "system", "light", "dark" }[theme.SelectedIndex]; ThemeService.Apply(_settings.Theme); });
+        var themes = new[] { "system" }.Concat(ThemeService.Themes.Select(t => t.Id)).ToArray();
+        var theme = Choice(general, "Theme", new[] { "Follow system" }.Concat(ThemeService.Themes.Select(t => t.Name)).ToArray(), Array.IndexOf(themes, _settings.Theme));
+        _apply.Add(() => { _settings.Theme = themes[theme.SelectedIndex]; ThemeService.Apply(); });
         Check(general, "Open with Win+V (replaces Windows clipboard history)", _settings.WinV, v => { _settings.WinV = v; App.Current.ApplyWinV(); });
         Check(general, "Start with Windows", _settings.StartWithWindows, v => { _settings.StartWithWindows = v; StartupService.Set(v); });
         Check(general, "Keep running in the system tray when closed", _settings.CloseToTray, v => _settings.CloseToTray = v);

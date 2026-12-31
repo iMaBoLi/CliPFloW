@@ -92,7 +92,7 @@ public sealed partial class QuickPanel
         layout.Children.Add(content);
         _overlay = new Border { CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), Child = layout };
         _overlay.SetResourceReference(Border.BackgroundProperty, "Surface");
-        _overlay.SetResourceReference(Border.BorderBrushProperty, "Aurora");
+        _overlay.SetResourceReference(Border.BorderBrushProperty, "Primary");
         _body.Children.Add(_overlay);
         Anim.Pop(_overlay);
     }

@@ -46,8 +46,8 @@ public sealed partial class QuickPanel : ThemedWindow
         _list.SetResourceReference(ForegroundProperty, "Fg");
         _list.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "Card");
         ScrollViewer.SetHorizontalScrollBarVisibility(_list, ScrollBarVisibility.Disabled);
-        _frame.SetResourceReference(Border.BackgroundProperty, "Panel");
-        _frame.SetResourceReference(Border.BorderBrushProperty, "Aurora");
+        _frame.SetResourceReference(Border.BackgroundProperty, "Surface");
+        _frame.SetResourceReference(Border.BorderBrushProperty, "Primary");
         Content = Build();
 
         _search.TextChanged += (_, _) => { _limit = Page; Fill(); };
@@ -110,7 +110,7 @@ public sealed partial class QuickPanel : ThemedWindow
 
         // The shadow sits on its own layer so it never blurs the text.
         var shadow = new Border { CornerRadius = _frame.CornerRadius, Margin = _frame.Margin, Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 6, Opacity = 0.45 } };
-        shadow.SetResourceReference(Border.BackgroundProperty, "Panel");
+        shadow.SetResourceReference(Border.BackgroundProperty, "Surface");
         var root = new Grid();
         root.Children.Add(shadow);
         root.Children.Add(_frame);

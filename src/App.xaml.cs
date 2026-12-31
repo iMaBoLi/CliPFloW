@@ -34,13 +34,13 @@ public partial class App : System.Windows.Application
             args.Handled = true;
         };
         Settings = AppSettings.Load();
-        if (Settings.Look < 2) // first run of the Aurora look
+        if (Settings.Look < 3) // first run of the redesign: map the old theme names
         {
-            Settings.Look = 2;
-            Settings.Theme = "dark";
+            Settings.Look = 3;
+            Settings.Theme = Settings.Theme switch { "light" => "paper", "system" => "system", _ => "ink" };
             Settings.Save();
         }
-        Services.ThemeService.Apply(Settings.Theme);
+        Services.ThemeService.Apply();
         Db = new Database(Settings, new PlainProtector());
         Db.Trim();
         Monitor = new Services.ClipboardMonitor();
