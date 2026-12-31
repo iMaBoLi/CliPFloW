@@ -8,7 +8,7 @@ public static partial class ThemeService
 {
     public static readonly (string Id, string Name)[] Palettes =
     {
-        ("teal", "Teal"), ("blue", "Blue"), ("violet", "Violet"), ("rose", "Rose")
+        ("teal", "Aurora"), ("blue", "Blue"), ("violet", "Violet"), ("rose", "Rose")
     };
 
     private static readonly string[] PaletteKeys = { "Primary", "OnPrimary", "Selected" };

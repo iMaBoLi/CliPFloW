@@ -1,14 +1,14 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="Bg" Color="#14181B" />
-    <SolidColorBrush x:Key="Surface" Color="#191E22" />
-    <SolidColorBrush x:Key="SurfaceAlt" Color="#22282D" />
-    <SolidColorBrush x:Key="Fg" Color="#E8EDEF" />
-    <SolidColorBrush x:Key="Muted" Color="#95A2A9" />
-    <SolidColorBrush x:Key="Line" Color="#2A3137" />
-    <SolidColorBrush x:Key="Primary" Color="#2DD4BF" />
-    <SolidColorBrush x:Key="OnPrimary" Color="#04201D" />
-    <SolidColorBrush x:Key="Accent" Color="#FB923C" />
+    <SolidColorBrush x:Key="Bg" Color="#0F0E1A" />
+    <SolidColorBrush x:Key="Surface" Color="#19172B" />
+    <SolidColorBrush x:Key="SurfaceAlt" Color="#24213B" />
+    <SolidColorBrush x:Key="Fg" Color="#F1EFFF" />
+    <SolidColorBrush x:Key="Muted" Color="#A5A0C4" />
+    <SolidColorBrush x:Key="Line" Color="#332F52" />
+    <LinearGradientBrush x:Key="Primary" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#A78BFA" Offset="0" /><GradientStop Color="#2DD4BF" Offset="1" /></LinearGradientBrush>
+    <SolidColorBrush x:Key="OnPrimary" Color="#0B0A14" />
+    <SolidColorBrush x:Key="Accent" Color="#F472B6" />
     <SolidColorBrush x:Key="Danger" Color="#F87171" />
-    <SolidColorBrush x:Key="Selected" Color="#1D2F30" />
+    <SolidColorBrush x:Key="Selected" Color="#2D2850" />
     <SolidColorBrush x:Key="Highlight" Color="#92400E" />
 </ResourceDictionary>
