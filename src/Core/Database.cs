@@ -165,7 +165,9 @@ public sealed partial class Database : IDisposable
         Changed?.Invoke();
     }
 
-    public void Delete(IEnumerable<ClipItem> items)
+    /// <param name="keepImages">Leaves image files on disk so <see cref="Restore"/> can bring the items back.
+    /// Call <see cref="DropImages"/> once undo is no longer offered.</param>
+    public void Delete(IEnumerable<ClipItem> items, bool keepImages = false)
     {
         var doomed = items.ToList();
         Transaction(() =>
@@ -176,12 +178,27 @@ public sealed partial class Database : IDisposable
                 Run("DELETE FROM item_collections WHERE item=$a", item.Id);
             }
         });
-        foreach (var item in doomed)
-        {
-            _items.Remove(item);
-            if (item.ImagePath != null) File.Delete(Path.Combine(ImageDirectory, item.ImagePath));
-        }
+        foreach (var item in doomed) _items.Remove(item);
+        if (!keepImages) DropImages(doomed);
         Changed?.Invoke();
+    }
+
+    /// <summary>Puts just-deleted items back. Content captured again in the meantime is not duplicated.</summary>
+    public void Restore(IEnumerable<ClipItem> items)
+    {
+        var back = items.Where(i => _items.All(existing => existing.Hash != i.Hash)).ToList();
+        Transaction(() => { foreach (var item in back) Insert(item); });
+        _items.AddRange(back);
+        _items.Sort((a, b) => b.CreatedAt.CompareTo(a.CreatedAt));
+        Changed?.Invoke();
+    }
+
+    /// <summary>Deletes the image files of items that are no longer in the history.</summary>
+    public void DropImages(IEnumerable<ClipItem> items)
+    {
+        foreach (var item in items)
+            if (item.ImagePath != null && _items.All(i => i.ImagePath != item.ImagePath))
+                File.Delete(Path.Combine(ImageDirectory, item.ImagePath));
     }
 
     /// <summary>Applies age, count and size limits. Pinned, favorite and collected items are never removed.</summary>
