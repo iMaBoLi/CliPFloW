@@ -24,27 +24,30 @@ The file is not code-signed, so Windows SmartScreen may warn you. Choose **More 
 | | |
 |---|---|
 | **Capture** | Text, links, code, email addresses, phone numbers, images and files, with time and source app |
-| **Find** | One list for everything you copy, instant search, exact phrase, date filter, three sort orders |
-| **Organize** | Pins, favorites, collections and custom categories |
-| **Transform** | Case, cleanup, line sorting, Base64, URL, HTML, Hex and JSON tools |
-| **Paste** | Keeps HTML and rich text formatting, Quick panel, quick paste slots, Multi Paste and reusable templates |
-| **Smart actions** | Open links, send email, call a number, show a file in its folder |
+| **Library** | A timeline grouped by day, an inspector with every action, instant search, date and kind filters, three sort orders, compact rows |
+| **Organize** | Pins, favorites, collections and custom categories in a resizable sidebar |
+| **Paste** | Keeps HTML and rich text formatting, paste queue, quick paste slots, plain-text paste |
+| **Snippets** | Reusable texts with `{date}`, `{time}`, `{datetime}` and `{clipboard}`, with a live preview |
+| **Text lab** | Chain case, cleanup, line, Base64, URL, HTML, Hex and JSON tools, step by step with undo |
+| **Commands** | `Ctrl+K` reaches every page, action, view, theme and recent item |
+| **Quick panel** | Opens with `Win+V` at the text cursor: views by type, emoji, symbols, merge, edit before paste, transforms, QR codes |
 | **Privacy** | Passwords, tokens, one-time codes and card numbers are skipped; excluded apps; private mode |
-| **Data** | Optional AES-256 encryption, backup and restore with a password, complete wipe, usage statistics |
-| **Panel** | Opens with `Win+V` at the text cursor: cards with image, color and code previews, emoji, symbols, merge, edit before paste, text transforms, QR codes |
-| **Look** | Aurora dark and light themes, animations, accent colors, system tray |
+| **Data** | Optional AES-256 encryption, backup and restore with a password, complete wipe, insights |
+| **Look** | Six themes, follow system, custom accent color, Windows high contrast, reduced motion |
 
 ## Shortcuts
 
 | Action | Default |
 |---|---|
 | Quick panel | `Win+V` or `Ctrl+Shift+V` |
-| History window | `Ctrl+Shift+H` |
+| Main window | `Ctrl+Shift+H` |
 | Pause or resume capture | `Ctrl+Shift+X` |
 | Paste next queued item | `Ctrl+Shift+N` |
 | Quick paste 1 to 9 | `Ctrl+Alt+1` … `Ctrl+Alt+9` |
 
-In the quick panel: `1` to `9` paste (with an empty search), `Tab` switches to emoji and symbols, `Ctrl+click` or `Shift+arrows` select several to merge, `Ctrl+E` edits, `Ctrl+T` transforms, `Ctrl+Q` shows a QR code, `Shift+Enter` pastes without formatting, arrows choose, `Enter` pastes, `Ctrl+P` pins, `Ctrl+C` copies, `Ctrl+D` deletes and `Esc` closes. Shortcuts can be changed in Settings.
+In the main window: `Ctrl+K` commands, `Ctrl+F` search, `Ctrl+B` sidebar, `Ctrl+1` to `Ctrl+5` switch pages, `Enter` copies, `Ctrl+Enter` pastes into the previous app, `Shift+Enter` pastes plain text, `Ctrl+Q` queues, `Ctrl+E` opens in Text lab, `Ctrl+P` pins, `Ctrl+D` favorites, `Del` deletes and `Ctrl+Z` brings it back.
+
+In the quick panel: `1` to `9` paste (with an empty search), `Tab` changes the view, `Ctrl+click` or `Shift+arrows` select several to merge, `Ctrl+E` edits, `Ctrl+T` transforms, `Ctrl+Q` shows a QR code, `Shift+Enter` pastes without formatting, `Ctrl+P` pins, `Ctrl+C` copies, `Ctrl+D` deletes and `Esc` closes. Shortcuts can be changed in Settings.
 
 ## Your data
 

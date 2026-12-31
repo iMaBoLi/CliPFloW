@@ -217,10 +217,11 @@
         <Setter Property="Foreground" Value="{DynamicResource Fg}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Padding" Value="0,0,8,0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="b" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{StaticResource RadiusControl}" Padding="0,0,8,0" Margin="0,1">
+                    <Border x:Name="b" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="{StaticResource RadiusControl}" Padding="{TemplateBinding Padding}" Margin="0,1">
                         <ContentPresenter />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -233,7 +234,7 @@
         </Setter>
     </Style>
     <Style x:Key="NavItem" TargetType="ListBoxItem" BasedOn="{StaticResource Card}">
-        <Setter Property="Padding" Value="0" />
+        <Setter Property="Padding" Value="9,6,8,6" />
     </Style>
 
     <Style TargetType="ContextMenu">

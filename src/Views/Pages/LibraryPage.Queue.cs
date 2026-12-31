@@ -56,7 +56,7 @@ internal sealed partial class LibraryPage
         {
             PasteQueue.Load(_queue);
             var target = ForegroundTracker.LastExternal;
-            Shell.Close();
+            Shell.Dismiss();
             await PasteQueue.PasteAllAsync(target);
         }, "Paste all items into the previous app", accent: true));
         buttons.Children.Add(Ui.Button("\uE893", "Paste one by one", () =>

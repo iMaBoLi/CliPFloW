@@ -44,7 +44,7 @@ internal sealed partial class LibraryPage
         var items = Selected;
         if (items.Count == 0) return;
         var target = ForegroundTracker.LastExternal;
-        Shell.Close();
+        Shell.Dismiss();
         if (items.Count > 1) await PasteService.PasteTextAsync(PanelLogic.Merge(items), target);
         else await PasteService.PasteAsync(items[0], target, plain);
     }

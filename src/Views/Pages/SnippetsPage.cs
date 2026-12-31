@@ -63,7 +63,7 @@ internal sealed class SnippetsPage : Page
         {
             var text = Expanded();
             var target = ForegroundTracker.LastExternal;
-            Shell.Close();
+            Shell.Dismiss();
             await PasteService.PasteTextAsync(text, target);
         }));
         buttons.Children.Add(Ui.Button("\uE74E", "Save", Save, "Save (Ctrl+S)"));

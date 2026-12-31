@@ -281,6 +281,13 @@ public sealed partial class MainWindow : ThemedWindow
         return name;
     }
 
+    /// <summary>Gets out of the way of a paste. Closing would quit the app when it does not stay in the tray.</summary>
+    internal void Dismiss()
+    {
+        if (App.Settings.CloseToTray) Close();
+        else WindowState = WindowState.Minimized;
+    }
+
     private void OnKey(object sender, KeyEventArgs e)
     {
         if (_overlayKey != null) { _overlayKey(e); return; }
@@ -291,6 +298,8 @@ public sealed partial class MainWindow : ThemedWindow
         else if (control && e.Key >= Key.D1 && e.Key < Key.D1 + PageList.Length) Go(PageList[e.Key - Key.D1].Id);
         // Text boxes keep their own undo.
         else if (control && e.Key == Key.Z && _removed.Count > 0 && Keyboard.FocusedElement is not System.Windows.Controls.TextBox { IsReadOnly: false }) Undo();
+        // An open drop-down closes itself.
+        else if (e.Key == Key.Escape && Keyboard.FocusedElement is ComboBox or ComboBoxItem) return;
         else if (e.Key == Key.Escape)
         {
             if (_search.Text.Length > 0) _search.Clear();

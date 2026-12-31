@@ -190,6 +190,7 @@ public sealed partial class Database : IDisposable
         Transaction(() => { foreach (var item in back) Insert(item); });
         _items.AddRange(back);
         _items.Sort((a, b) => b.CreatedAt.CompareTo(a.CreatedAt));
+        DropImages(items.Except(back));
         Changed?.Invoke();
     }
 

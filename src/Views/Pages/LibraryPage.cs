@@ -29,7 +29,7 @@ internal sealed partial class LibraryPage : Page
     private string _query = "", _view = "all";
     private ClipKind? _kind;
     private int _limit = PageSize;
-    private bool _queued, _dirty = true;
+    private bool _queued, _dirty = true, _refreshing;
 
     public LibraryPage(MainWindow shell) : base(shell)
     {
@@ -108,7 +108,7 @@ internal sealed partial class LibraryPage : Page
         VirtualizingPanel.SetIsVirtualizing(_list, true);
         VirtualizingPanel.SetVirtualizationMode(_list, VirtualizationMode.Recycling);
         VirtualizingPanel.SetScrollUnit(_list, ScrollUnit.Pixel);
-        _list.SelectionChanged += (_, _) => Inspect();
+        _list.SelectionChanged += (_, _) => { if (!_refreshing) Inspect(); };
         _list.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler(OnScroll));
         _list.MouseDoubleClick += (_, e) => { if (ItemAt(e.OriginalSource) != null) CopySelected(); };
         _list.ContextMenu = Ui.Menu();
@@ -185,6 +185,8 @@ internal sealed partial class LibraryPage : Page
         _results = Filter(query, terms).ToList();
 
         var selected = Selected.Select(i => i.Id).ToHashSet();
+        // The inspector is drawn once, after the rows are rebuilt.
+        _refreshing = true;
         _rows.Clear();
         string? group = null;
         foreach (var item in _results.Take(_limit))
@@ -196,6 +198,7 @@ internal sealed partial class LibraryPage : Page
         }
         foreach (var row in _rows.Where(r => r.Item != null && selected.Contains(r.Item.Id))) _list.SelectedItems.Add(row);
         if (_list.SelectedItems.Count == 0 && _rows.FirstOrDefault(r => r.Item != null) is { } first) _list.SelectedItems.Add(first);
+        _refreshing = false;
 
         if (_empty != null) _listHost.Children.Remove(_empty);
         _empty = null;

@@ -64,7 +64,7 @@ internal sealed class LabPage : Page
             var text = _editor.Text;
             if (text.Length == 0) return;
             var target = ForegroundTracker.LastExternal;
-            Shell.Close();
+            Shell.Dismiss();
             await PasteService.PasteTextAsync(text, target);
         }));
         buttons.Children.Add(Ui.Button("\uE74E", "Save to history", () =>
