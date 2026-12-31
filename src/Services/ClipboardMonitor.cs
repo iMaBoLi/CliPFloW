@@ -80,6 +80,8 @@ public sealed class ClipboardMonitor : IDisposable
             item.Text = Clipboard.GetText();
             if (string.IsNullOrWhiteSpace(item.Text) || (settings.SkipSensitive && SensitiveDetector.IsSensitive(item.Text))) return;
             item.Kind = Classifier.Classify(item.Text);
+            item.Html = data.GetDataPresent(DataFormats.Html) ? data.GetData(DataFormats.Html) as string : null;
+            item.Rtf = data.GetDataPresent(DataFormats.Rtf) ? data.GetData(DataFormats.Rtf) as string : null;
         }
         else if (Clipboard.ContainsImage())
         {
@@ -97,7 +99,10 @@ public sealed class ClipboardMonitor : IDisposable
 
         var bytes = image ?? Encoding.UTF8.GetBytes(item.Text);
         if (limit > 0 && bytes.LongLength > limit) return;
-        item.Size = bytes.LongLength;
+        // Oversized formatting is dropped; the text itself is still kept.
+        var rich = (long)((item.Html?.Length ?? 0) + (item.Rtf?.Length ?? 0));
+        if (limit > 0 && bytes.LongLength + rich > limit) { item.Html = item.Rtf = null; rich = 0; }
+        item.Size = bytes.LongLength + rich;
         item.Hash = (int)item.Kind + ":" + Compat.Hex(Compat.Sha256(bytes));
         if (App.Db.Add(item, image)) Captured?.Invoke(item);
     }

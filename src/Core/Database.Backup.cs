@@ -12,7 +12,7 @@ public sealed partial class Database
     private const int SaltSize = 16;
 
     private sealed record ItemData(ClipKind Kind, string Text, string? Image, string SourceApp, DateTime CreatedAt,
-        int UseCount, bool Pinned, bool Favorite, string Category, int QuickSlot, string Hash, long Size, List<string> Collections);
+        int UseCount, bool Pinned, bool Favorite, string Category, int QuickSlot, string Hash, long Size, List<string> Collections, string? Html = null, string? Rtf = null);
     private sealed record TemplateData(string Title, string Body);
     private sealed record BackupData(int Version, List<ItemData> Items, List<string> Collections, List<TemplateData> Templates, List<string> Categories);
 
@@ -35,7 +35,7 @@ public sealed partial class Database
                     image.Write(bytes, 0, bytes.Length);
                 }
                 items.Add(new ItemData(i.Kind, i.Text, name, i.SourceApp, i.CreatedAt, i.UseCount, i.Pinned, i.Favorite,
-                    i.Category, i.QuickSlot, i.Hash, i.Size, Collections.Where(c => i.Collections.Contains(c.Id)).Select(c => c.Name).ToList()));
+                    i.Category, i.QuickSlot, i.Hash, i.Size, Collections.Where(c => i.Collections.Contains(c.Id)).Select(c => c.Name).ToList(), i.Html, i.Rtf));
             }
             var data = new BackupData(1, items, Collections.Select(c => c.Name).ToList(),
                 Templates().Select(t => new TemplateData(t.Title, t.Body)).ToList(), _settings.Categories);
@@ -105,7 +105,7 @@ public sealed partial class Database
                     {
                         Kind = d.Kind, Text = d.Text, SourceApp = d.SourceApp ?? "", CreatedAt = d.CreatedAt, UseCount = d.UseCount,
                         Pinned = d.Pinned, Favorite = d.Favorite, Category = d.Category ?? "",
-                        QuickSlot = d.QuickSlot > 0 && slots.Add(d.QuickSlot) ? d.QuickSlot : 0, Hash = d.Hash, Size = d.Size
+                        QuickSlot = d.QuickSlot > 0 && slots.Add(d.QuickSlot) ? d.QuickSlot : 0, Hash = d.Hash, Size = d.Size, Html = d.Html, Rtf = d.Rtf
                     };
                     if (d.Image != null)
                     {

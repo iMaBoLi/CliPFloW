@@ -20,7 +20,7 @@ public static class PasteService
         return Write(data);
     }
 
-    public static bool SetItem(ClipItem item)
+    public static bool SetItem(ClipItem item, bool plain = false)
     {
         var data = new DataObject();
         if (item.Kind == ClipKind.Image)
@@ -36,23 +36,28 @@ public static class PasteService
             if (files.Count == 0) return false;
             data.SetFileDropList(files);
         }
-        else data.SetText(item.Text);
+        else
+        {
+            data.SetText(item.Text);
+            if (!plain && item.Html != null) data.SetData(System.Windows.DataFormats.Html, item.Html);
+            if (!plain && item.Rtf != null) data.SetData(System.Windows.DataFormats.Rtf, item.Rtf);
+        }
         return Write(data);
     }
 
     /// <summary>Copies an item again and records the use.</summary>
-    public static bool Copy(ClipItem item)
+    public static bool Copy(ClipItem item, bool plain = false)
     {
-        if (!SetItem(item)) return false;
+        if (!SetItem(item, plain)) return false;
         item.UseCount++;
         App.Db.Count("pastes");
         App.Db.Save(new[] { item });
         return true;
     }
 
-    public static async Task PasteAsync(ClipItem item, IntPtr target)
+    public static async Task PasteAsync(ClipItem item, IntPtr target, bool plain = false)
     {
-        if (Copy(item)) await SendPasteAsync(target);
+        if (Copy(item, plain)) await SendPasteAsync(target);
     }
 
     public static async Task PasteTextAsync(string text, IntPtr target)

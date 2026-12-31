@@ -66,6 +66,9 @@ public sealed partial class Database : IDisposable
         Run("CREATE TABLE IF NOT EXISTS item_collections(item INTEGER, collection INTEGER, PRIMARY KEY(item, collection))");
         Run("CREATE TABLE IF NOT EXISTS templates(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT)");
         Run("CREATE TABLE IF NOT EXISTS stats(day TEXT PRIMARY KEY, copies INTEGER DEFAULT 0, pastes INTEGER DEFAULT 0)");
+        foreach (var column in new[] { "html", "rtf" })
+            if (Scalar($"SELECT COUNT(*) FROM pragma_table_info('items') WHERE name='{column}'") is long found && found == 0)
+                Run($"ALTER TABLE items ADD COLUMN {column} TEXT");
         if (Scalar("PRAGMA user_version") is long version && version == 0)
         {
             foreach (var name in new[] { "Programming", "Work", "Personal", "Frequently used" })
@@ -78,7 +81,7 @@ public sealed partial class Database : IDisposable
     {
         _items.Clear();
         Collections.Clear();
-        using (var command = Command("SELECT id,kind,text,image,source,created,uses,pinned,favorite,category,slot,hash,size FROM items ORDER BY created DESC"))
+        using (var command = Command("SELECT id,kind,text,image,source,created,uses,pinned,favorite,category,slot,hash,size,html,rtf FROM items ORDER BY created DESC"))
         using (var r = command.ExecuteReader())
             while (r.Read())
             {
@@ -90,7 +93,9 @@ public sealed partial class Database : IDisposable
                         ImagePath = r.IsDBNull(3) ? null : r.GetString(3), SourceApp = r.GetString(4),
                         CreatedAt = new DateTime(r.GetInt64(5)), UseCount = r.GetInt32(6), Pinned = r.GetBoolean(7),
                         Favorite = r.GetBoolean(8), Category = r.GetString(9), QuickSlot = r.GetInt32(10),
-                        Hash = r.GetString(11), Size = r.GetInt64(12)
+                        Hash = r.GetString(11), Size = r.GetInt64(12),
+                        Html = r.IsDBNull(13) ? null : Protector.Unprotect(r.GetString(13)),
+                        Rtf = r.IsDBNull(14) ? null : Protector.Unprotect(r.GetString(14))
                     });
                 }
                 catch (Exception ex) when (ex is CryptographicException or FormatException) { App.Log(ex); }
@@ -114,6 +119,8 @@ public sealed partial class Database : IDisposable
         if (old != null)
         {
             old.CreatedAt = DateTime.Now;
+            old.Html = item.Html;
+            old.Rtf = item.Rtf;
             _items.Remove(old);
             _items.Insert(0, old);
             Update(old);
@@ -136,16 +143,18 @@ public sealed partial class Database : IDisposable
 
     private void Insert(ClipItem i)
     {
-        Run("INSERT INTO items(kind,text,image,source,created,uses,pinned,favorite,category,slot,hash,size) VALUES($a,$b,$c,$d,$e,$f,$g,$h,$i,$j,$k,$l)",
-            (int)i.Kind, Protector.Protect(i.Text), i.ImagePath, i.SourceApp, i.CreatedAt.Ticks, i.UseCount, i.Pinned, i.Favorite, i.Category, i.QuickSlot, i.Hash, i.Size);
+        Run("INSERT INTO items(kind,text,image,source,created,uses,pinned,favorite,category,slot,hash,size,html,rtf) VALUES($a,$b,$c,$d,$e,$f,$g,$h,$i,$j,$k,$l,$m,$n)",
+            (int)i.Kind, Protector.Protect(i.Text), i.ImagePath, i.SourceApp, i.CreatedAt.Ticks, i.UseCount, i.Pinned, i.Favorite, i.Category, i.QuickSlot, i.Hash, i.Size, Seal(i.Html), Seal(i.Rtf));
         i.Id = (long)Scalar("SELECT last_insert_rowid()")!;
         foreach (var c in i.Collections) Run("INSERT OR IGNORE INTO item_collections VALUES($a,$b)", i.Id, c);
     }
 
+    private string? Seal(string? value) => value == null ? null : Protector.Protect(value);
+
     public void Update(ClipItem i)
     {
-        Run("UPDATE items SET kind=$a,text=$b,created=$c,uses=$d,pinned=$e,favorite=$f,category=$g,slot=$h WHERE id=$i",
-            (int)i.Kind, Protector.Protect(i.Text), i.CreatedAt.Ticks, i.UseCount, i.Pinned, i.Favorite, i.Category, i.QuickSlot, i.Id);
+        Run("UPDATE items SET kind=$a,text=$b,created=$c,uses=$d,pinned=$e,favorite=$f,category=$g,slot=$h,html=$j,rtf=$k WHERE id=$i",
+            (int)i.Kind, Protector.Protect(i.Text), i.CreatedAt.Ticks, i.UseCount, i.Pinned, i.Favorite, i.Category, i.QuickSlot, i.Id, Seal(i.Html), Seal(i.Rtf));
         Run("DELETE FROM item_collections WHERE item=$a", i.Id);
         foreach (var c in i.Collections) Run("INSERT OR IGNORE INTO item_collections VALUES($a,$b)", i.Id, c);
     }

@@ -9,6 +9,9 @@ public sealed class ClipItem
     /// <summary>Text content; for files, one path per line.</summary>
     public string Text { get; set; } = "";
     public string? ImagePath { get; set; }
+    /// <summary>Formatting that came with the text, so a normal paste keeps it.</summary>
+    public string? Html { get; set; }
+    public string? Rtf { get; set; }
     public string SourceApp { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.Now;
     public int UseCount { get; set; }
