@@ -193,12 +193,13 @@
         </Setter>
     </Style>
     <Style x:Key="PanelCard" TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="10" />
         <Setter Property="Foreground" Value="{DynamicResource Fg}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListBoxItem">
-                    <Border x:Name="b" Background="{DynamicResource Surface}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="14" Padding="10" Margin="0,3" Cursor="Hand">
+                    <Border x:Name="b" Background="{DynamicResource Surface}" BorderBrush="Transparent" BorderThickness="1.5" CornerRadius="14" Padding="{TemplateBinding Padding}" Margin="0,3" Cursor="Hand">
                         <Border.RenderTransform><TranslateTransform x:Name="t" /></Border.RenderTransform>
                         <ContentPresenter />
                     </Border>

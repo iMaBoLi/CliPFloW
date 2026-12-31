@@ -12,6 +12,8 @@ namespace ClipFlow.Views;
 public sealed partial class QuickPanel : ThemedWindow
 {
     private readonly TextBox _search = new() { FontSize = 15 };
+    private readonly ListBox _emoji = new() { BorderThickness = new Thickness(0), Background = Brushes.Transparent, Visibility = Visibility.Collapsed };
+    private Button _tab = null!;
     private readonly ListBox _list = new() { BorderThickness = new Thickness(0), Background = Brushes.Transparent, SelectionMode = SelectionMode.Extended };
     private readonly WrapPanel _footer = new() { HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
     private IntPtr _target;
@@ -47,6 +49,10 @@ public sealed partial class QuickPanel : ThemedWindow
         _footer.Children.Add(Chip("\uE70F", "Edit", "Edit or transform before pasting (Ctrl+E)", Edit));
         _footer.Children.Add(Chip("\uED14", "QR", "Show as QR code (Ctrl+Q)", ShowQr));
 
+        InitEmoji();
+        _tab = Chip("\uE76E", "Emoji", "Emoji and symbols (Tab)", ToggleEmoji);
+        _footer.Children.Add(_tab);
+
         var root = new DockPanel { Margin = new Thickness(14) };
         _search.Margin = new Thickness(0, 0, 0, 8);
         DockPanel.SetDock(header, Dock.Top);
@@ -55,7 +61,10 @@ public sealed partial class QuickPanel : ThemedWindow
         root.Children.Add(header);
         root.Children.Add(_search);
         root.Children.Add(_footer);
-        root.Children.Add(_list);
+        var pages = new Grid();
+        pages.Children.Add(_list);
+        pages.Children.Add(_emoji);
+        root.Children.Add(pages);
 
         var frame = new Border { CornerRadius = new CornerRadius(22), BorderThickness = new Thickness(1.5) };
         frame.SetResourceReference(Border.BorderBrushProperty, "Primary");
@@ -66,7 +75,7 @@ public sealed partial class QuickPanel : ThemedWindow
         Content = frame;
         Opacity = 0.98;
 
-        _search.TextChanged += (_, _) => Fill();
+        _search.TextChanged += (_, _) => { if (EmojiOpen) FillEmoji(); else Fill(); };
         PreviewKeyDown += OnKey;
         header.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
         _list.PreviewMouseLeftButtonUp += (_, e) =>
@@ -104,6 +113,7 @@ public sealed partial class QuickPanel : ThemedWindow
     public void Open(IntPtr target)
     {
         _target = target;
+        if (EmojiOpen) ToggleEmoji();
         _search.Text = "";
         Fill();
         var mouse = System.Windows.Forms.Cursor.Position;
@@ -215,6 +225,11 @@ public sealed partial class QuickPanel : ThemedWindow
         var current = Selected().FirstOrDefault();
         var control = Keyboard.Modifiers == ModifierKeys.Control;
         if (e.Key == Key.Escape) Hide();
+        else if (e.Key == Key.Tab) ToggleEmoji();
+        else if (EmojiOpen)
+        {
+            if (!EmojiKey(e.Key)) return;
+        }
         else if (e.Key is Key.Down or Key.Up) Move(e.Key == Key.Down ? 1 : -1, Keyboard.Modifiers == ModifierKeys.Shift);
         else if (e.Key == Key.Enter) PasteSelected(Keyboard.Modifiers == ModifierKeys.Shift);
         else if (control && e.Key is >= Key.D1 and <= Key.D9)
