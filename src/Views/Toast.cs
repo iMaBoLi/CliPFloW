@@ -38,7 +38,7 @@ public sealed class Toast : ThemedWindow
             var handle = new WindowInteropHelper(this).Handle;
             SetWindowLong(handle, -20, GetWindowLong(handle, -20) | 0x08000000 | 0x80);
         };
-        _hide.Tick += (_, _) => { _hide.Stop(); Hide(); };
+        _hide.Tick += (_, _) => { _hide.Stop(); _current = null; Close(); };
     }
 
     public static void Show(string message)

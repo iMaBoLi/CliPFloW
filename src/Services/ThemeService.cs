@@ -1,12 +1,11 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 using Microsoft.Win32;
 
 namespace ClipFlow.Services;
 
-/// <summary>Light, dark and system themes, plus the Windows 11 acrylic backdrop.</summary>
+/// <summary>Light, dark and system themes.</summary>
 public static partial class ThemeService
 {
     private static string _mode = "system";
@@ -23,7 +22,7 @@ public static partial class ThemeService
         dictionaries.Add(Load(IsDark ? "Dark" : "Light"));
         if (PaletteFor(App.Settings.Palette, IsDark) is { } palette) dictionaries.Add(palette);
         dictionaries.Add(Load("Styles"));
-        foreach (Window window in System.Windows.Application.Current.Windows) ApplyBackdrop(window);
+        foreach (Window window in System.Windows.Application.Current.Windows) ApplyTitleBar(window);
 
         if (_listening) return;
         _listening = true;
@@ -43,33 +42,15 @@ public static partial class ThemeService
         return key?.GetValue("AppsUseLightTheme") is int value && value == 0;
     }
 
-    /// <summary>Glass look on Windows 11 22H2+; older Windows keeps the solid background.</summary>
-    public static void ApplyBackdrop(Window window)
+    /// <summary>Dark title bar to match a dark theme. Windows ignores it where unsupported.</summary>
+    public static void ApplyTitleBar(Window window)
     {
         var handle = new WindowInteropHelper(window).Handle;
         if (handle == IntPtr.Zero) return;
         var dark = IsDark ? 1 : 0;
         DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
-        if (Environment.OSVersion.Version.Build < 22621)
-        {
-            window.SetResourceReference(Window.BackgroundProperty, "Bg");
-            return;
-        }
-        var source = HwndSource.FromHwnd(handle);
-        if (source?.CompositionTarget != null) source.CompositionTarget.BackgroundColor = Colors.Transparent;
-        var margins = new Margins { Left = -1, Right = -1, Top = -1, Bottom = -1 };
-        DwmExtendFrameIntoClientArea(handle, ref margins);
-        var acrylic = 3;
-        DwmSetWindowAttribute(handle, 38, ref acrylic, sizeof(int));
-        window.SetResourceReference(Window.BackgroundProperty, "Glass");
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct Margins { public int Left, Right, Top, Bottom; }
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmExtendFrameIntoClientArea(IntPtr hwnd, ref Margins margins);
 }

@@ -33,6 +33,8 @@ public partial class App : System.Windows.Application
             Log(args.Exception);
             args.Handled = true;
         };
+        // Software rendering keeps the graphics driver and its buffers out of this small app.
+        System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         Settings = AppSettings.Load();
         Services.ThemeService.Apply(Settings.Theme);
         Db = new Database(Settings, new PlainProtector());
@@ -42,6 +44,7 @@ public partial class App : System.Windows.Application
         InitHotkeys();
         InitTray();
         if (!e.Args.Contains("--minimized")) ShowMain();
+        else Services.Memory.TrimSoon();
         // [after-main]
     }
 

@@ -28,8 +28,6 @@ public static partial class ThemeService
         if (colors == null) return null;
         var dictionary = new ResourceDictionary();
         for (var n = 0; n < PaletteKeys.Length; n++) dictionary[PaletteKeys[n]] = Brush(colors[n]);
-        var background = ((SolidColorBrush)dictionary["Bg"]).Color;
-        dictionary["Glass"] = new SolidColorBrush(Color.FromArgb(dark ? (byte)0xCC : (byte)0xD9, background.R, background.G, background.B));
         return dictionary;
     }
 
