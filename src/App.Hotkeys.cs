@@ -15,12 +15,12 @@ public partial class App
         if (failed.Count > 0) Log(new InvalidOperationException("Hotkeys in use: " + string.Join(", ", failed)));
     }
 
-    private WinVHook? _winV;
+    private WinKeyHook? _winV;
 
     public void ApplyWinV()
     {
         _winV?.Dispose();
-        _winV = Settings.ReplaceWinV ? new WinVHook(() => ShowPanel(Native.GetForegroundWindow())) : null;
+        _winV = Settings.WinV ? new WinKeyHook(() => ShowPanel(Native.GetForegroundWindow())) : null;
     }
 
     private async void OnHotkey(string id)

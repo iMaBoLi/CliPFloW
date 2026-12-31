@@ -8,7 +8,7 @@ namespace ClipFlow.Views;
 /// <summary>Edit a text, chain transformations, then copy or save the result.</summary>
 public sealed class TextToolsWindow : ThemedWindow
 {
-    public TextToolsWindow(string text, IntPtr target = default)
+    public TextToolsWindow(string text)
     {
         Title = "Text tools";
         Width = 860;
@@ -44,8 +44,6 @@ public sealed class TextToolsWindow : ThemedWindow
         }
 
         var buttons = new WrapPanel();
-        if (target != IntPtr.Zero)
-            buttons.Children.Add(Ui.Button("\uE77F", "Paste", async () => { var result = editor.Text; Close(); await PasteService.PasteTextAsync(result, target); }, accent: true));
         buttons.Children.Add(Ui.Button("\uE8C8", "Copy result", () => { if (PasteService.SetText(editor.Text)) status.Text = "Copied."; }, accent: true));
         buttons.Children.Add(Ui.Button("\uE74E", "Save to history", () =>
         {

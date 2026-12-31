@@ -33,9 +33,13 @@ public partial class App : System.Windows.Application
             Log(args.Exception);
             args.Handled = true;
         };
-        // Software rendering keeps the graphics driver and its buffers out of this small app.
-        System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         Settings = AppSettings.Load();
+        if (Settings.Look < 2) // first run of the Aurora look
+        {
+            Settings.Look = 2;
+            Settings.Theme = "dark";
+            Settings.Save();
+        }
         Services.ThemeService.Apply(Settings.Theme);
         Db = new Database(Settings, new PlainProtector());
         Db.Trim();

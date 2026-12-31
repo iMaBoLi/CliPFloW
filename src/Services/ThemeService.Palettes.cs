@@ -28,6 +28,7 @@ public static partial class ThemeService
         if (colors == null) return null;
         var dictionary = new ResourceDictionary();
         for (var n = 0; n < PaletteKeys.Length; n++) dictionary[PaletteKeys[n]] = Brush(colors[n]);
+        dictionary["Aurora"] = Brush(colors[0]);
         return dictionary;
     }
 

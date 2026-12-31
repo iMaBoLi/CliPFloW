@@ -14,7 +14,7 @@
 
 ## Download
 
-1. Get `ClipFlow-0.1.1-win-x64.exe` from [Releases](https://github.com/iMaBoLi/CliPFloW/releases/latest).
+1. Get the `.exe` from [Releases](https://github.com/iMaBoLi/CliPFloW/releases/latest).
 2. Run it. There is no installer and nothing else to install.
 
 The file is not code-signed, so Windows SmartScreen may warn you. Choose **More info**, then **Run anyway**.
@@ -27,23 +27,24 @@ The file is not code-signed, so Windows SmartScreen may warn you. Choose **More 
 | **Find** | One list for everything you copy, instant search, exact phrase, date filter, three sort orders |
 | **Organize** | Pins, favorites, collections and custom categories |
 | **Transform** | Case, cleanup, line sorting, Base64, URL, HTML, Hex and JSON tools |
-| **Paste** | Quick panel, quick paste slots, Multi Paste and reusable templates |
+| **Paste** | Keeps HTML and rich text formatting, Quick panel, quick paste slots, Multi Paste and reusable templates |
 | **Smart actions** | Open links, send email, call a number, show a file in its folder |
 | **Privacy** | Passwords, tokens, one-time codes and card numbers are skipped; excluded apps; private mode |
 | **Data** | Optional AES-256 encryption, backup and restore with a password, complete wipe, usage statistics |
-| **Look** | Light, dark and system themes, four accent colors, system tray |
+| **Panel** | Opens with `Win+V` at the text cursor: cards with image, color and code previews, emoji, symbols, merge, edit before paste, text transforms, QR codes |
+| **Look** | Aurora dark and light themes, animations, accent colors, system tray |
 
 ## Shortcuts
 
 | Action | Default |
 |---|---|
-| Quick panel | `Ctrl+Shift+V` |
+| Quick panel | `Win+V` or `Ctrl+Shift+V` |
 | History window | `Ctrl+Shift+H` |
 | Pause or resume capture | `Ctrl+Shift+X` |
 | Paste next queued item | `Ctrl+Shift+N` |
 | Quick paste 1 to 9 | `Ctrl+Alt+1` … `Ctrl+Alt+9` |
 
-In the quick panel: arrows choose, `Enter` pastes, `Ctrl+P` pins, `Ctrl+C` copies, `Ctrl+D` deletes and `Esc` closes. Shortcuts can be changed in Settings.
+In the quick panel: `1` to `9` paste (with an empty search), `Tab` switches to emoji and symbols, `Ctrl+click` or `Shift+arrows` select several to merge, `Ctrl+E` edits, `Ctrl+T` transforms, `Ctrl+Q` shows a QR code, `Shift+Enter` pastes without formatting, arrows choose, `Enter` pastes, `Ctrl+P` pins, `Ctrl+C` copies, `Ctrl+D` deletes and `Esc` closes. Shortcuts can be changed in Settings.
 
 ## Your data
 

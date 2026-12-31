@@ -6,6 +6,8 @@ public sealed class AppSettings
 {
     public string DataDirectory { get; set; } = DefaultDirectory;
     public string Theme { get; set; } = "dark";
+    public bool WinV { get; set; } = true;
+    public int Look { get; set; }
     public string Palette { get; set; } = "teal";
     public int HistoryLimit { get; set; } = 1000;
     public int MaxHistoryMb { get; set; } = 500;
@@ -16,7 +18,6 @@ public sealed class AppSettings
     public bool Encrypt { get; set; }
     public bool ShowToast { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
-    public bool ReplaceWinV { get; set; } = true;
     public bool StartWithWindows { get; set; }
     public List<string> ExcludedApps { get; set; } = new() { "keepass", "keepassxc", "1password", "bitwarden", "lastpass", "dashlane", "enpass" };
     public List<string> Categories { get; set; } = new();

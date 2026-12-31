@@ -64,8 +64,7 @@ public partial class MainWindow
         return box;
     }
 
-    /// <summary>Treats Arabic and Persian forms of the same letter as equal. Keeps the string length.</summary>
-    private static string Fold(string text) => Classifier.NormalizeDigits(text.Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9'));
+    private static string Fold(string text) => PanelLogic.Fold(text);
 
     private string[] Terms()
     {

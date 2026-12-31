@@ -82,6 +82,7 @@ public partial class MainWindow : ThemedWindow
             if (items.Count == 1 || Dialogs.Confirm($"Delete {items.Count} items?", this)) App.Db.Delete(items);
         }));
 
+        HeaderButtons.Children.Add(new System.Windows.Controls.Border { Child = Logo.Create(22), Margin = new Thickness(4, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         Button pause = null!;
         pause = AddHeaderButton("\uE769", "Pause history capture", () =>
         {
