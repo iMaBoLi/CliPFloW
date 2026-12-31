@@ -14,7 +14,7 @@
 
 ## Download
 
-1. Get `ClipFlow-0.1.0-win-x64.exe` from [Releases](https://github.com/iMaBoLi/CliPFloW/releases/latest).
+1. Get `ClipFlow-0.1.1-win-x64.exe` from [Releases](https://github.com/iMaBoLi/CliPFloW/releases/latest).
 2. Run it. There is no installer and nothing else to install.
 
 The file is not code-signed, so Windows SmartScreen may warn you. Choose **More info**, then **Run anyway**.
