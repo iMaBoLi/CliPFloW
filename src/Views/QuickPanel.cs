@@ -1,52 +1,104 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using ClipFlow.Core;
 using ClipFlow.Services;
 using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 
 namespace ClipFlow.Views;
 
-/// <summary>Small always-on-top panel: type to search, arrows to choose, Enter to paste.</summary>
-public sealed class QuickPanel : ThemedWindow
+/// <summary>Floating panel at the text caret: type to search, arrows to choose, Enter to paste.</summary>
+public sealed partial class QuickPanel : ThemedWindow
 {
-    private readonly TextBox _search = new() { FontSize = 16 };
-    private readonly ListBox _list = new() { BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent };
+    private readonly TextBox _search = new() { FontSize = 15 };
+    private readonly ListBox _list = new() { BorderThickness = new Thickness(0), Background = Brushes.Transparent, SelectionMode = SelectionMode.Extended };
+    private readonly WrapPanel _footer = new() { HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
     private IntPtr _target;
+    private int _cursor;
     private bool _closing;
 
     public QuickPanel()
     {
         Title = "ClipFlow";
         Width = 440;
-        Height = 500;
-        MinWidth = 320;
-        MinHeight = 260;
-        WindowStyle = WindowStyle.ToolWindow;
-        ResizeMode = ResizeMode.CanResizeWithGrip;
+        Height = 600;
+        WindowStyle = WindowStyle.None;
+        AllowsTransparency = true;
+        ResizeMode = ResizeMode.NoResize;
+        Background = Brushes.Transparent;
         Topmost = true;
         ShowInTaskbar = false;
-        _list.SetResourceReference(ForegroundProperty, "Fg");
-        _list.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "Card");
         ScrollViewer.SetHorizontalScrollBarVisibility(_list, ScrollBarVisibility.Disabled);
+        System.Windows.Automation.AutomationProperties.SetName(_search, "Search");
 
-        var hint = Ui.Text("Enter paste  |  Ctrl+1…9 direct paste  |  Esc close", 11, "Muted");
-        var root = new DockPanel { Margin = new Thickness(8) };
+        var header = new DockPanel { Margin = new Thickness(2, 0, 0, 10) };
+        var tools = new StackPanel { Orientation = Orientation.Horizontal };
+        DockPanel.SetDock(tools, Dock.Right);
+        tools.Children.Add(Small("\uE81C", "History window", () => { Hide(); App.Current.ShowMain(); }));
+        tools.Children.Add(Small("\uE713", "Settings", () => { Hide(); SettingsWindow.Open(); }));
+        tools.Children.Add(Small("\uE711", "Close (Esc)", Hide));
+        header.Children.Add(tools);
+        header.Children.Add(Logo());
+        header.Children.Add(Ui.Text("ClipFlow", 17, "Fg", true));
+
+        _footer.Children.Add(Chip("\uE8D2", "Plain", "Paste as plain text (Shift+Enter)", () => PasteSelected(true)));
+        _footer.Children.Add(Chip("\uE8C8", "Merge", "Paste the selected items as one (Ctrl+click to select)", () => PasteSelected(true)));
+        _footer.Children.Add(Chip("\uE70F", "Edit", "Edit or transform before pasting (Ctrl+E)", Edit));
+        _footer.Children.Add(Chip("\uED14", "QR", "Show as QR code (Ctrl+Q)", ShowQr));
+
+        var root = new DockPanel { Margin = new Thickness(14) };
+        _search.Margin = new Thickness(0, 0, 0, 8);
+        DockPanel.SetDock(header, Dock.Top);
         DockPanel.SetDock(_search, Dock.Top);
-        DockPanel.SetDock(hint, Dock.Bottom);
+        DockPanel.SetDock(_footer, Dock.Bottom);
+        root.Children.Add(header);
         root.Children.Add(_search);
-        root.Children.Add(hint);
+        root.Children.Add(_footer);
         root.Children.Add(_list);
-        Content = root;
+
+        var frame = new Border { CornerRadius = new CornerRadius(22), BorderThickness = new Thickness(1.5) };
+        frame.SetResourceReference(Border.BorderBrushProperty, "Primary");
+        frame.SetResourceReference(Border.BackgroundProperty, "Bg");
+        // A soft aurora glow over the top of the panel.
+        var glow = new LinearGradientBrush(Color.FromArgb(70, 139, 92, 246), Color.FromArgb(0, 45, 212, 191), 70);
+        frame.Child = new Border { CornerRadius = new CornerRadius(21), Background = glow, Child = root };
+        Content = frame;
+        Opacity = 0.98;
 
         _search.TextChanged += (_, _) => Fill();
         PreviewKeyDown += OnKey;
-        _list.PreviewMouseLeftButtonUp += async (_, e) =>
+        header.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
+        _list.PreviewMouseLeftButtonUp += (_, e) =>
         {
-            if (ItemsControl.ContainerFromElement(_list, (DependencyObject)e.OriginalSource) is ListBoxItem { Tag: ClipItem item }) await PasteAsync(item);
+            if (Keyboard.Modifiers != ModifierKeys.None || e.OriginalSource is not DependencyObject source || Inside<Button>(source)) return;
+            if (ItemsControl.ContainerFromElement(_list, source) is ListBoxItem { Tag: ClipItem item }) Paste(item, false);
         };
         Deactivated += (_, _) => { if (!_closing) Hide(); };
         Closing += (_, _) => _closing = true;
+        IsVisibleChanged += (_, _) => { if (!IsVisible) { _thumbnails.Clear(); _list.Items.Clear(); } };
+        App.Db.Changed += () => Dispatcher.BeginInvoke(new Action(() => { if (IsVisible) Fill(); }));
+    }
+
+    private static bool Inside<T>(DependencyObject? element) where T : DependencyObject
+    {
+        for (; element is Visual; element = VisualTreeHelper.GetParent(element))
+            if (element is T) return true;
+        return false;
+    }
+
+    private static UIElement Logo() => new System.Windows.Shapes.Path
+    {
+        Data = Geometry.Parse("F0 M56,24 H144 A32,32 0 0 1 176,56 V144 A32,32 0 0 1 144,176 H56 A32,32 0 0 1 24,144 V56 A32,32 0 0 1 56,24 Z M112,80 H200 A32,32 0 0 1 232,112 V200 A32,32 0 0 1 200,232 H112 A32,32 0 0 1 80,200 V112 A32,32 0 0 1 112,80 Z"),
+        Fill = new LinearGradientBrush(Color.FromRgb(139, 92, 246), Color.FromRgb(45, 212, 191), 45),
+        Stretch = Stretch.Uniform, Width = 24, Height = 24, Margin = new Thickness(0, 0, 9, 0)
+    };
+
+    private static Button Chip(string glyph, string label, string tip, Action click)
+    {
+        var button = Ui.Button(glyph, label, click, tip);
+        button.Focusable = false;
+        return button;
     }
 
     public void Open(IntPtr target)
@@ -54,86 +106,128 @@ public sealed class QuickPanel : ThemedWindow
         _target = target;
         _search.Text = "";
         Fill();
-        // Next to the mouse, kept inside that screen's work area (in WPF units).
         var mouse = System.Windows.Forms.Cursor.Position;
-        var area = System.Windows.Forms.Screen.FromPoint(mouse).WorkingArea;
-        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(this);
-        Left = Math.Max(area.Left / dpi.DpiScaleX, Math.Min(mouse.X / dpi.DpiScaleX, area.Right / dpi.DpiScaleX - Width));
-        Top = Math.Max(area.Top / dpi.DpiScaleY, Math.Min(mouse.Y / dpi.DpiScaleY, area.Bottom / dpi.DpiScaleY - Height));
+        var caret = Native.Caret(target) ?? (mouse.X, mouse.Y, mouse.Y);
+        var area = System.Windows.Forms.Screen.FromPoint(new System.Drawing.Point(caret.X, caret.Top)).WorkingArea;
+        var dpi = VisualTreeHelper.GetDpi(this);
+        var spot = PanelPlacement.Place(caret.X, caret.Top, caret.Bottom, Width * dpi.DpiScaleX, Height * dpi.DpiScaleY, area.Left, area.Top, area.Right, area.Bottom);
+        Left = spot.Left / dpi.DpiScaleX;
+        Top = spot.Top / dpi.DpiScaleY;
         Show();
         Activate();
-        Services.Native.SetForegroundWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+        Native.SetForegroundWindow(new System.Windows.Interop.WindowInteropHelper(this).Handle);
         _search.Focus();
     }
 
     private void Fill(long keep = 0)
     {
-        var query = Classifier.NormalizeDigits(_search.Text.Trim().Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9'));
+        var animate = _list.Items.Count == 0;
         _list.Items.Clear();
-        var items = App.Db.Items
-            .Where(i => query.Length == 0 || Classifier.NormalizeDigits(i.Text.Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9')).Contains(query, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(i => i.Pinned).ThenByDescending(i => i.CreatedAt).Take(50);
-        var number = 1;
-        foreach (var item in items)
+        _cursor = 0;
+        foreach (var item in ClipSearch.Run(App.Db.Items, _search.Text, 50))
         {
-            var row = new DockPanel();
-            var badge = item.Pinned ? Ui.Icon("\uE718", 12) : null;
-            var key = Ui.Text(number <= 9 ? number.ToString() : "", 11, "Muted");
-            DockPanel.SetDock(key, Dock.Right);
-            row.Children.Add(key);
-            if (badge != null)
-            {
-                badge.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
-                badge.Margin = new Thickness(6, 0, 6, 0);
-                DockPanel.SetDock(badge, Dock.Right);
-                row.Children.Add(badge);
-            }
-            var line = item.Preview.ReplaceLineEndings(" ");
-            row.Children.Add(new TextBlock { Text = line, Margin = new Thickness(2, 0, 6, 0), TextTrimming = TextTrimming.CharacterEllipsis });
-            var container = new ListBoxItem { Content = row, Tag = item, ToolTip = line.Length > 50 ? item.Preview : null };
-            _list.Items.Add(container);
-            if (item.Id == keep) _list.SelectedItem = container;
-            number++;
+            var card = Card(item, _list.Items.Count + 1);
+            if (animate) SlideIn(card, _list.Items.Count);
+            if (item.Id == keep) _cursor = _list.Items.Count;
+            _list.Items.Add(card);
         }
-        if (_list.SelectedIndex < 0 && _list.Items.Count > 0) _list.SelectedIndex = 0;
+        if (_list.Items.Count > 0) _list.SelectedIndex = _cursor;
     }
 
-    private async Task PasteAsync(ClipItem item)
+    private List<ClipItem> Selected() => _list.Items.Cast<ListBoxItem>().Where(c => c.IsSelected).Select(c => (ClipItem)c.Tag).ToList();
+
+    private static bool Textual(ClipItem i) => i.Kind is not (ClipKind.Image or ClipKind.File);
+
+    private async void Paste(ClipItem item, bool plain)
     {
         Hide();
-        await PasteService.PasteAsync(item, _target);
+        await PasteService.PasteAsync(item, _target, plain);
+    }
+
+    private async void PasteSelected(bool plain)
+    {
+        var items = Selected();
+        if (items.Count == 1) Paste(items[0], plain);
+        else if (items.Count > 1 && items.All(Textual))
+        {
+            Hide();
+            await PasteService.PasteTextAsync(ClipMerge.Join(items.Select(i => i.Text)), _target);
+        }
+    }
+
+    private void Edit()
+    {
+        var items = Selected();
+        if (items.Count == 0 || !items.All(Textual)) return;
+        var target = _target;
+        Hide();
+        var window = new TextToolsWindow(ClipMerge.Join(items.Select(i => i.Text)), target);
+        window.Show();
+        window.Activate();
+    }
+
+    private void ShowQr()
+    {
+        var item = Selected().FirstOrDefault();
+        if (item == null || !Textual(item)) return;
+        if (item.Text.Length > QrWindow.MaxLength) { Toast.Show("Too long for a QR code"); return; }
+        Hide();
+        var window = new QrWindow(item.Text);
+        window.Show();
+        window.Activate();
+    }
+
+    private void TogglePin(ClipItem item)
+    {
+        item.Pinned = !item.Pinned;
+        App.Db.Save(new[] { item });
+        Fill(item.Id);
+    }
+
+    private void Remove(IReadOnlyList<ClipItem> items)
+    {
+        if (items.Count == 0) return;
+        var card = _list.Items.Cast<ListBoxItem>().FirstOrDefault(c => c.Tag == items[0]);
+        void Done() { App.Db.Delete(items); Fill(); }
+        if (card == null) Done();
+        else SlideOut(card, Done);
+    }
+
+    private void Move(int step, bool extend)
+    {
+        if (_list.Items.Count == 0) return;
+        _cursor = Math.Max(0, Math.Min(_cursor + step, _list.Items.Count - 1));
+        var card = (ListBoxItem)_list.Items[_cursor]!;
+        if (!extend) _list.SelectedItems.Clear();
+        card.IsSelected = true;
+        _list.ScrollIntoView(card);
     }
 
     private static bool Matches(string id, KeyEventArgs e) =>
         HotkeyService.TryParse(HotkeyService.Gesture(id), out var modifiers, out var key) &&
         Keyboard.Modifiers == modifiers && (e.Key == Key.System ? e.SystemKey : e.Key) == key;
 
-    private async void OnKey(object sender, KeyEventArgs e)
+    private void OnKey(object sender, KeyEventArgs e)
     {
-        var current = (_list.SelectedItem as ListBoxItem)?.Tag as ClipItem;
+        // Typing always searches, even after a click moved the focus to a card.
+        if (!_search.IsKeyboardFocused) _search.Focus();
+
+        var current = Selected().FirstOrDefault();
+        var control = Keyboard.Modifiers == ModifierKeys.Control;
         if (e.Key == Key.Escape) Hide();
-        else if (e.Key is Key.Down or Key.Up && _list.Items.Count > 0)
+        else if (e.Key is Key.Down or Key.Up) Move(e.Key == Key.Down ? 1 : -1, Keyboard.Modifiers == ModifierKeys.Shift);
+        else if (e.Key == Key.Enter) PasteSelected(Keyboard.Modifiers == ModifierKeys.Shift);
+        else if (control && e.Key is >= Key.D1 and <= Key.D9)
         {
-            _list.SelectedIndex = Math.Max(0, Math.Min(_list.SelectedIndex + (e.Key == Key.Down ? 1 : -1), _list.Items.Count - 1));
-            _list.ScrollIntoView(_list.SelectedItem);
+            if (e.Key - Key.D1 < _list.Items.Count) Paste((ClipItem)((ListBoxItem)_list.Items[e.Key - Key.D1]!).Tag, false);
         }
-        else if (e.Key == Key.Enter && current != null) { e.Handled = true; await PasteAsync(current); return; }
-        else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is >= Key.D1 and <= Key.D9)
-        {
-            e.Handled = true;
-            var index = e.Key - Key.D1;
-            if (index < _list.Items.Count && ((ListBoxItem)_list.Items[index]!).Tag is ClipItem item) await PasteAsync(item);
-            return;
-        }
-        else if (current != null && Matches("panel.pin", e))
-        {
-            current.Pinned = !current.Pinned;
-            App.Db.Save(new[] { current });
-            Fill(current.Id);
-        }
+        else if (control && e.Key == Key.M) PasteSelected(true);
+        else if (control && e.Key == Key.E) Edit();
+        else if (control && e.Key == Key.Q) ShowQr();
+        else if (current != null && Matches("panel.pin", e)) TogglePin(current);
         // Ctrl+C keeps copying selected search text when there is some.
-        else if (current != null && _search.SelectionLength == 0 && Matches("panel.copy", e)) { PasteService.Copy(current); Hide(); }
-        else if (current != null && Matches("panel.delete", e)) { App.Db.Delete(new[] { current }); Fill(); }
+        else if (current != null && _search.SelectionLength == 0 && Matches("panel.copy", e)) { PasteService.Copy(current); Hide(); Toast.Show("Copied"); }
+        else if (current != null && Matches("panel.delete", e)) Remove(Selected());
         else return;
         e.Handled = true;
     }
