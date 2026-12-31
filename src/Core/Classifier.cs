@@ -12,14 +12,16 @@ public static class Classifier
         RegexOptions.Compiled | RegexOptions.Multiline);
 
     /// <summary>Converts Persian and Arabic digits to ASCII.</summary>
-    public static string NormalizeDigits(string text) => string.Create(text.Length, text, (span, source) =>
+    public static string NormalizeDigits(string text)
     {
-        for (var i = 0; i < source.Length; i++)
+        var chars = text.ToCharArray();
+        for (var i = 0; i < chars.Length; i++)
         {
-            var c = source[i];
-            span[i] = c is >= '\u06F0' and <= '\u06F9' ? (char)('0' + c - '\u06F0') : c is >= '\u0660' and <= '\u0669' ? (char)('0' + c - '\u0660') : c;
+            var c = chars[i];
+            chars[i] = c is >= '\u06F0' and <= '\u06F9' ? (char)('0' + c - '\u06F0') : c is >= '\u0660' and <= '\u0669' ? (char)('0' + c - '\u0660') : c;
         }
-    });
+        return new string(chars);
+    }
 
     public static ClipKind Classify(string text)
     {

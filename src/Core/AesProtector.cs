@@ -13,14 +13,14 @@ public sealed class AesProtector : IProtector
 
     /// <summary>Key from a password, for backup files that must open on another computer.</summary>
     public static AesProtector FromPassword(string password, byte[] salt) =>
-        new(Rfc2898DeriveBytes.Pbkdf2(password, salt, 600_000, HashAlgorithmName.SHA256, 32));
+        new(Derive(password, salt));
 
     public static AesProtector Open(string directory)
     {
         var path = Path.Combine(directory, "key.bin");
         if (File.Exists(path))
             return new(ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser));
-        var key = RandomNumberGenerator.GetBytes(32);
+        var key = Compat.Random(32);
         Directory.CreateDirectory(directory);
         File.WriteAllBytes(path, ProtectedData.Protect(key, null, DataProtectionScope.CurrentUser));
         return new(key);
@@ -31,19 +31,25 @@ public sealed class AesProtector : IProtector
 
     public byte[] Protect(byte[] plain)
     {
+        var nonce = Compat.Random(NonceSize);
+        var tag = new byte[TagSize];
+        var cipher = AesGcm.Run(_key, nonce, plain, tag, encrypt: true);
         var output = new byte[NonceSize + TagSize + plain.Length];
-        RandomNumberGenerator.Fill(output.AsSpan(0, NonceSize));
-        using var aes = new AesGcm(_key, TagSize);
-        aes.Encrypt(output.AsSpan(0, NonceSize), plain, output.AsSpan(NonceSize + TagSize), output.AsSpan(NonceSize, TagSize));
+        nonce.CopyTo(output, 0);
+        tag.CopyTo(output, NonceSize);
+        cipher.CopyTo(output, NonceSize + TagSize);
         return output;
     }
 
     public byte[] Unprotect(byte[] stored)
     {
         if (stored.Length < NonceSize + TagSize) throw new CryptographicException("data too short");
-        var plain = new byte[stored.Length - NonceSize - TagSize];
-        using var aes = new AesGcm(_key, TagSize);
-        aes.Decrypt(stored.AsSpan(0, NonceSize), stored.AsSpan(NonceSize + TagSize), stored.AsSpan(NonceSize, TagSize), plain);
-        return plain;
+        return AesGcm.Run(_key, stored.Slice(0, NonceSize), stored.Slice(NonceSize + TagSize), stored.Slice(NonceSize, TagSize), encrypt: false);
+    }
+
+    private static byte[] Derive(string password, byte[] salt)
+    {
+        using var kdf = new Rfc2898DeriveBytes(password, salt, 600_000, HashAlgorithmName.SHA256);
+        return kdf.GetBytes(32);
     }
 }

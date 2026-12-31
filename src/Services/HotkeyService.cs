@@ -45,7 +45,7 @@ public sealed class HotkeyService : IDisposable
     {
         modifiers = ModifierKeys.None;
         key = Key.None;
-        foreach (var part in gesture.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var part in gesture.Split('+').Select(p => p.Trim()).Where(p => p.Length > 0))
         {
             if (part.Equals("Ctrl", StringComparison.OrdinalIgnoreCase)) modifiers |= ModifierKeys.Control;
             else if (part.Equals("Alt", StringComparison.OrdinalIgnoreCase)) modifiers |= ModifierKeys.Alt;
@@ -64,7 +64,7 @@ public sealed class HotkeyService : IDisposable
         if (modifiers.HasFlag(ModifierKeys.Shift)) parts.Add("Shift");
         if (modifiers.HasFlag(ModifierKeys.Windows)) parts.Add("Win");
         parts.Add(key is >= Key.D0 and <= Key.D9 ? ((int)key - (int)Key.D0).ToString() : key.ToString());
-        return string.Join('+', parts);
+        return string.Join("+", parts);
     }
 
     /// <summary>Registers every global hotkey and returns those another program already owns.</summary>

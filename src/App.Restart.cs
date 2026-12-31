@@ -7,7 +7,7 @@ public partial class App
     {
         _mutex?.Dispose();
         _mutex = null;
-        System.Diagnostics.Process.Start(Environment.ProcessPath!)?.Dispose();
+        System.Diagnostics.Process.Start(Compat.ExePath).Dispose();
         Shutdown();
     }
 }

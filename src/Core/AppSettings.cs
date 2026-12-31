@@ -43,6 +43,6 @@ public sealed class AppSettings
         Directory.CreateDirectory(DefaultDirectory);
         var temp = FilePath + ".tmp";
         File.WriteAllText(temp, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temp, FilePath, true);
+        Compat.Replace(temp, FilePath);
     }
 }

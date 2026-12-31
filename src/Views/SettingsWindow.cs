@@ -59,7 +59,7 @@ public sealed partial class SettingsWindow : ThemedWindow
         privacy.Children.Add(Ui.Text("Excluded apps (executable name, one per line)", bold: true));
         var excluded = new TextBox { Text = string.Join(Environment.NewLine, _settings.ExcludedApps), AcceptsReturn = true, Height = 140, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FlowDirection = System.Windows.FlowDirection.LeftToRight };
         privacy.Children.Add(excluded);
-        _apply.Add(() => _settings.ExcludedApps = excluded.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList());
+        _apply.Add(() => _settings.ExcludedApps = excluded.Text.Split('\n').Select(a => a.Trim()).Where(a => a.Length > 0).ToList());
 
         Check(privacy, "Encrypt saved data (AES-256, tied to your Windows account)", _settings.Encrypt, v =>
         {

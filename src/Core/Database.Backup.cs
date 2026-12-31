@@ -32,7 +32,7 @@ public sealed partial class Database
                     if (bytes == null) continue;
                     name = "images/" + i.ImagePath;
                     using var image = zip.CreateEntry(name, CompressionLevel.NoCompression).Open();
-                    image.Write(bytes);
+                    image.Write(bytes, 0, bytes.Length);
                 }
                 items.Add(new ItemData(i.Kind, i.Text, name, i.SourceApp, i.CreatedAt, i.UseCount, i.Pinned, i.Favorite,
                     i.Category, i.QuickSlot, i.Hash, i.Size, Collections.Where(c => i.Collections.Contains(c.Id)).Select(c => c.Name).ToList()));
@@ -45,19 +45,19 @@ public sealed partial class Database
         var output = buffer.ToArray();
         if (password.Length > 0)
         {
-            var salt = RandomNumberGenerator.GetBytes(SaltSize);
+            var salt = Compat.Random(SaltSize);
             output = SealedMagic.Concat(salt).Concat(AesProtector.FromPassword(password, salt).Protect(output)).ToArray();
         }
         var temp = path + ".tmp";
         File.WriteAllBytes(temp, output);
-        File.Move(temp, path, true);
+        Compat.Replace(temp, path);
     }
 
     public static bool IsSealed(string path)
     {
         using var file = File.OpenRead(path);
         var head = new byte[SealedMagic.Length];
-        return file.ReadAtLeast(head, head.Length, false) == head.Length && head.SequenceEqual(SealedMagic);
+        return file.Read(head, 0, head.Length) == head.Length && head.SequenceEqual(SealedMagic);
     }
 
     /// <summary>Merges a backup into the history; content that already exists is skipped. Returns the number added.</summary>
@@ -69,8 +69,8 @@ public sealed partial class Database
         {
             var start = SealedMagic.Length + SaltSize;
             if (raw.Length < start) throw new InvalidDataException("backup is truncated");
-            var salt = raw[SealedMagic.Length..start];
-            raw = AesProtector.FromPassword(password, salt).Unprotect(raw[start..]);
+            var salt = raw.Slice(SealedMagic.Length, SaltSize);
+            raw = AesProtector.FromPassword(password, salt).Unprotect(raw.Slice(start));
         }
         using var zip = new ZipArchive(new MemoryStream(raw), ZipArchiveMode.Read);
         BackupData data;

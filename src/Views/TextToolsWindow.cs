@@ -50,7 +50,7 @@ public sealed class TextToolsWindow : ThemedWindow
             if (editor.Text.Length == 0) return;
             var bytes = System.Text.Encoding.UTF8.GetBytes(editor.Text);
             var item = new ClipItem { Text = editor.Text, Kind = Classifier.Classify(editor.Text), SourceApp = "ClipFlow", Size = bytes.Length };
-            item.Hash = (int)item.Kind + ":" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));
+            item.Hash = (int)item.Kind + ":" + Compat.Hex(Compat.Sha256(bytes));
             App.Db.Add(item);
             status.Text = "Saved.";
         }));

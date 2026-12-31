@@ -13,7 +13,7 @@ public partial class MainWindow
 
     private void InitSearch()
     {
-        _type = Combo("All types", Enum.GetValues<ClipKind>().Select(ItemView.KindName).ToArray());
+        _type = Combo("All types", Enum.GetValues(typeof(ClipKind)).Cast<ClipKind>().Select(ItemView.KindName).ToArray());
         _date = Combo("Any time", "Today", "Yesterday", "Last 7 days", "Last 30 days", "Date range");
         _sort = Combo("Newest", "Oldest", "Most used");
         var from = new DatePicker { Width = 130, Margin = new Thickness(3), Visibility = Visibility.Collapsed };

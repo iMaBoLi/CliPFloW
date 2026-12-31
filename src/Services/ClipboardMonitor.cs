@@ -73,7 +73,7 @@ public sealed class ClipboardMonitor : IDisposable
         {
             StringCollection files = Clipboard.GetFileDropList();
             item.Kind = ClipKind.File;
-            item.Text = string.Join('\n', files.Cast<string>());
+            item.Text = string.Join("\n", files.Cast<string>());
         }
         else if (Clipboard.ContainsText())
         {
@@ -98,7 +98,7 @@ public sealed class ClipboardMonitor : IDisposable
         var bytes = image ?? Encoding.UTF8.GetBytes(item.Text);
         if (limit > 0 && bytes.LongLength > limit) return;
         item.Size = bytes.LongLength;
-        item.Hash = (int)item.Kind + ":" + Convert.ToHexString(SHA256.HashData(bytes));
+        item.Hash = (int)item.Kind + ":" + Compat.Hex(Compat.Sha256(bytes));
         if (App.Db.Add(item, image)) Captured?.Invoke(item);
     }
 

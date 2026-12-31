@@ -69,7 +69,7 @@ public partial class MainWindow : ThemedWindow
         _navProviders.Add(() => new[]
         {
             new NavEntry("all", "\uE81C", "All", _ => true),
-        }.Concat(Enum.GetValues<ClipKind>().Select(k => new NavEntry("kind:" + k, ItemView.GlyphFor(k), ItemView.KindName(k), i => i.Kind == k))));
+        }.Concat(Enum.GetValues(typeof(ClipKind)).Cast<ClipKind>().Select(k => new NavEntry("kind:" + k, ItemView.GlyphFor(k), ItemView.KindName(k), i => i.Kind == k))));
 
         _actions.Add(new ItemAction("Copy", "\uE8C8", items =>
         {

@@ -108,7 +108,7 @@ public sealed partial class Database : IDisposable
     /// <summary>Adds a capture. A repeat of the newest item is ignored; an older duplicate moves to the top.</summary>
     public bool Add(ClipItem item, byte[]? image = null)
     {
-        var newest = _items.MaxBy(i => i.CreatedAt);
+        var newest = _items.OrderByDescending(i => i.CreatedAt).FirstOrDefault();
         if (newest?.Hash == item.Hash) return false;
         var old = _items.FirstOrDefault(i => i.Hash == item.Hash);
         if (old != null)

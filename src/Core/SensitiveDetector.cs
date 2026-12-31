@@ -39,9 +39,9 @@ public static class SensitiveDetector
         if (value.Length is < 8 or > 64 || value.Any(char.IsWhiteSpace)) return false;
         if (value.Contains("://") || value.Contains('\\') || value.Contains('/') || value.Contains('(')) return false;
         if (Regex.IsMatch(value, @"^[\w.+-]+@[\w-]+\.\w+$")) return false;
-        if (!(value.Any(char.IsAsciiLetterUpper) && value.Any(char.IsAsciiLetterLower) && value.Any(char.IsAsciiDigit)
+        if (!(value.Any(c => c is >= 'A' and <= 'Z') && value.Any(c => c is >= 'a' and <= 'z') && value.Any(c => c is >= '0' and <= '9')
               && value.Any(c => "!@#$%^&*+=?~".Contains(c)))) return false;
-        var entropy = value.GroupBy(c => c).Sum(g => -(g.Count() / (double)value.Length) * Math.Log2(g.Count() / (double)value.Length));
+        var entropy = value.GroupBy(c => c).Sum(g => -(g.Count() / (double)value.Length) * Math.Log(g.Count() / (double)value.Length, 2));
         return entropy > 2.8;
     }
 }

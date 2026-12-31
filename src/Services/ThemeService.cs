@@ -50,7 +50,7 @@ public static partial class ThemeService
         if (handle == IntPtr.Zero) return;
         var dark = IsDark ? 1 : 0;
         DwmSetWindowAttribute(handle, 20, ref dark, sizeof(int));
-        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22621))
+        if (Environment.OSVersion.Version.Build < 22621)
         {
             window.SetResourceReference(Window.BackgroundProperty, "Bg");
             return;

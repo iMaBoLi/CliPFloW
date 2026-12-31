@@ -118,7 +118,7 @@ public sealed class QuickPanel : ThemedWindow
         if (e.Key == Key.Escape) Hide();
         else if (e.Key is Key.Down or Key.Up && _list.Items.Count > 0)
         {
-            _list.SelectedIndex = Math.Clamp(_list.SelectedIndex + (e.Key == Key.Down ? 1 : -1), 0, _list.Items.Count - 1);
+            _list.SelectedIndex = Math.Max(0, Math.Min(_list.SelectedIndex + (e.Key == Key.Down ? 1 : -1), _list.Items.Count - 1));
             _list.ScrollIntoView(_list.SelectedItem);
         }
         else if (e.Key == Key.Enter && current != null) { e.Handled = true; await PasteAsync(current); return; }

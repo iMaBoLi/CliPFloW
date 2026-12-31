@@ -9,7 +9,7 @@ public static class StartupService
     public static void Set(bool enabled)
     {
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) key.SetValue("ClipFlow", $"\"{Environment.ProcessPath}\" --minimized");
+        if (enabled) key.SetValue("ClipFlow", $"\"{Compat.ExePath}\" --minimized");
         else key.DeleteValue("ClipFlow", false);
     }
 }
