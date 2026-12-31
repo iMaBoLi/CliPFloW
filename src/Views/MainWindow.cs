@@ -48,6 +48,7 @@ public sealed partial class MainWindow : ThemedWindow
         var layers = new Grid();
         layers.Children.Add(root);
         layers.Children.Add(BuildNotice());
+        layers.Children.Add(_overlay);
         Content = layers;
         // A maximized chrome window hangs over the screen edge by the resize border.
         StateChanged += (_, _) => layers.Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0);
@@ -61,6 +62,7 @@ public sealed partial class MainWindow : ThemedWindow
         App.Db.Changed += QueueSidebar;
         IsVisibleChanged += (_, _) => { if (IsVisible) BuildSidebar(); };
         Go("library");
+        if (!App.Settings.Onboarded) Loaded += (_, _) => ShowWelcome();
     }
 
     private UIElement BuildTitleBar()
@@ -110,6 +112,10 @@ public sealed partial class MainWindow : ThemedWindow
         _drawPause = DrawPause;
         WindowChrome.SetIsHitTestVisibleInChrome(pause, true);
         bar.Docked(pause, Dock.Right);
+
+        var commands = Ui.Button("\uE756", "Commands", ShowPalette, "All commands (Ctrl+K)", style: "Ghost");
+        WindowChrome.SetIsHitTestVisibleInChrome(commands, true);
+        bar.Docked(commands, Dock.Right);
 
         var box = new Grid { MaxWidth = 520, Margin = new Thickness(12, 0, 12, 0), VerticalAlignment = VerticalAlignment.Center };
         box.Children.Add(_search);
@@ -273,8 +279,10 @@ public sealed partial class MainWindow : ThemedWindow
 
     private void OnKey(object sender, KeyEventArgs e)
     {
+        if (_overlayKey != null) { _overlayKey(e); return; }
         var control = Keyboard.Modifiers == ModifierKeys.Control;
-        if (control && e.Key == Key.F) { _search.Focus(); _search.SelectAll(); }
+        if (control && e.Key == Key.K) ShowPalette();
+        else if (control && e.Key == Key.F) { _search.Focus(); _search.SelectAll(); }
         else if (control && e.Key == Key.B) ToggleSidebar();
         else if (control && e.Key >= Key.D1 && e.Key < Key.D1 + PageList.Length) Go(PageList[e.Key - Key.D1].Id);
         // Text boxes keep their own undo.

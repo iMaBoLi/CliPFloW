@@ -289,6 +289,13 @@
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- The calendar popup keeps the Windows look, so its field stays light in every theme. -->
+    <Style TargetType="DatePicker">
+        <Setter Property="Foreground" Value="#111827" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+    </Style>
+
     <Style TargetType="ScrollBar">
         <Setter Property="Width" Value="10" />
         <Setter Property="MinWidth" Value="10" />
