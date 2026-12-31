@@ -23,6 +23,8 @@ internal static class Memory
 
     private static void Trim()
     {
+        // Paging out a window the user is looking at would only make it stutter.
+        if (System.Windows.Application.Current.Windows.Cast<System.Windows.Window>().Any(w => w.IsVisible)) return;
         GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
         GC.Collect();
         GC.WaitForPendingFinalizers();
