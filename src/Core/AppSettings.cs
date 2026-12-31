@@ -13,6 +13,9 @@ public sealed class AppSettings
     public double InspectorWidth { get; set; } = 340;
     public double SidebarWidth { get; set; } = 210;
     public bool Onboarded { get; set; }
+    public double WindowWidth { get; set; } = 1040;
+    public double WindowHeight { get; set; } = 680;
+    public bool WindowMaximized { get; set; }
     public bool WinV { get; set; } = true;
     public int Look { get; set; }
     public int HistoryLimit { get; set; } = 1000;

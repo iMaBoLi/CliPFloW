@@ -67,7 +67,10 @@ internal sealed class LabPage : Page
             Shell.Close();
             await PasteService.PasteTextAsync(text, target);
         }));
-        buttons.Children.Add(Ui.Button("\uE74E", "Save to history", SaveToHistory));
+        buttons.Children.Add(Ui.Button("\uE74E", "Save to history", () =>
+        {
+            if (_editor.Text.Length > 0) Shell.SaveToHistory(_editor.Text, Classifier.Classify(_editor.Text));
+        }));
         buttons.Children.Add(Ui.Button("\uE7A7", "Undo step", Undo, style: "Ghost"));
         right.Docked(_status, Dock.Bottom).Margin = new Thickness(0, 6, 0, 4);
         System.Windows.Automation.AutomationProperties.SetName(_editor, "Text to transform");
@@ -118,14 +121,4 @@ internal sealed class LabPage : Page
     private void DrawSteps() => _steps.Text = _history.Count == 0
         ? "Type or paste a text, then pick tools. Steps stack up and can be undone."
         : string.Join("  →  ", _history.Reverse().Select(h => h.Tool));
-
-    private void SaveToHistory()
-    {
-        if (_editor.Text.Length == 0) return;
-        var bytes = System.Text.Encoding.UTF8.GetBytes(_editor.Text);
-        var item = new ClipItem { Text = _editor.Text, Kind = Classifier.Classify(_editor.Text), SourceApp = "ClipFlow", Size = bytes.Length };
-        item.Hash = (int)item.Kind + ":" + Compat.Hex(Compat.Sha256(bytes));
-        App.Db.Add(item);
-        Shell.Notify("Saved to history");
-    }
 }

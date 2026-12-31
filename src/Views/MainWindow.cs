@@ -29,10 +29,12 @@ public sealed partial class MainWindow : ThemedWindow
     public MainWindow()
     {
         Title = "ClipFlow";
-        Width = 1040;
-        Height = 680;
         MinWidth = 720;
         MinHeight = 480;
+        // The size from last time, never larger than the screen it opens on.
+        Width = Math.Min(App.Settings.WindowWidth, SystemParameters.WorkArea.Width);
+        Height = Math.Min(App.Settings.WindowHeight, SystemParameters.WorkArea.Height);
+        if (App.Settings.WindowMaximized) Loaded += (_, _) => WindowState = WindowState.Maximized;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
         // Keeps Windows resizing, snapping and the drop shadow while drawing our own title bar.
         WindowChrome.SetWindowChrome(this, new WindowChrome
@@ -59,6 +61,7 @@ public sealed partial class MainWindow : ThemedWindow
             _library.Search(_search.Text);
         };
         PreviewKeyDown += OnKey;
+        EnableDrop();
         App.Db.Changed += QueueSidebar;
         IsVisibleChanged += (_, _) => { if (IsVisible) BuildSidebar(); };
         Go("library");
@@ -172,6 +175,7 @@ public sealed partial class MainWindow : ThemedWindow
     {
         App.Settings.SidebarCollapsed = !App.Settings.SidebarCollapsed;
         ApplySidebarWidth();
+        Motion.Enter(_side, 0);
     }
 
     private Action _drawPause = () => { };
@@ -300,7 +304,16 @@ public sealed partial class MainWindow : ThemedWindow
     protected override void OnClosing(CancelEventArgs e)
     {
         base.OnClosing(e);
-        if (!e.Cancel) Leaving();
+        if (e.Cancel) return;
+        var bounds = RestoreBounds;
+        if (!bounds.IsEmpty)
+        {
+            App.Settings.WindowWidth = bounds.Width;
+            App.Settings.WindowHeight = bounds.Height;
+            App.Settings.WindowMaximized = WindowState == WindowState.Maximized;
+            App.Settings.Save();
+        }
+        Leaving();
     }
 
     protected override void OnClosed(EventArgs e)

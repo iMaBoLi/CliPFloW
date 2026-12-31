@@ -275,7 +275,7 @@ internal sealed partial class SettingsPage : Page
             else
             {
                 if (!Dialogs.Confirm($"Move your history to {folder}? ClipFlow will restart.", Shell)) return;
-                App.Db.CopyTo(folder);
+                Ui.Busy(() => App.Db.CopyTo(folder));
             }
             Settings.DataDirectory = folder;
             Settings.Save();
@@ -317,7 +317,7 @@ internal sealed partial class SettingsPage : Page
             try
             {
                 Shell.Forget();
-                App.Db.SetEncryption(encrypt.IsChecked == true);
+                Ui.Busy(() => App.Db.SetEncryption(encrypt.IsChecked == true));
                 Settings.Save();
             }
             catch (Exception ex)

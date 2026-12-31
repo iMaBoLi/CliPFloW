@@ -295,7 +295,7 @@ Every screen must support every applicable theme consistently.
 
 ---
 
-# PHASE 09 — MOTION DESIGN & MICRO-INTERACTIONS
+# ✅ PHASE 09 — MOTION DESIGN & MICRO-INTERACTIONS
 
 Introduce high-quality desktop animations.
 
@@ -322,7 +322,7 @@ Respect Windows accessibility settings and reduced-motion preferences where avai
 
 ---
 
-# PHASE 10 — WINDOWS-NATIVE EXPERIENCE
+# ✅ PHASE 10 — WINDOWS-NATIVE EXPERIENCE
 
 The application must feel natural on Windows while maintaining its unique identity.
 
@@ -347,7 +347,7 @@ Balance modern custom design with expected Windows usability.
 
 ---
 
-# PHASE 11 — ADVANCED PRODUCT POLISH
+# ✅ PHASE 11 — ADVANCED PRODUCT POLISH
 
 Introduce details that make the application feel professionally engineered.
 

@@ -55,7 +55,7 @@ internal sealed partial class SettingsPage
         if (password == null) return;
         try
         {
-            App.Db.Export(dialog.FileName, password);
+            Ui.Busy(() => App.Db.Export(dialog.FileName, password));
             Dialogs.Info(password.Length > 0 ? "Encrypted backup created." : "Backup created. It has no password, so keep it somewhere safe.", Shell);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or OutOfMemoryException)
@@ -78,7 +78,7 @@ internal sealed partial class SettingsPage
                 if (typed == null) return;
                 password = typed;
             }
-            var added = App.Db.Import(dialog.FileName, password);
+            var added = Ui.Busy(() => App.Db.Import(dialog.FileName, password));
             Dialogs.Info($"{added} items restored.", Shell);
         }
         catch (CryptographicException ex)

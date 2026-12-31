@@ -63,7 +63,9 @@ public static class ThemeService
         _listening = true;
         SystemEvents.UserPreferenceChanged += (_, e) =>
         {
-            if (e.Category == UserPreferenceCategory.General && App.Settings.Theme == "system")
+            // Accessibility and Color cover high contrast being switched on or off.
+            if (e.Category is UserPreferenceCategory.Accessibility or UserPreferenceCategory.Color
+                || (e.Category == UserPreferenceCategory.General && App.Settings.Theme == "system"))
                 System.Windows.Application.Current.Dispatcher.BeginInvoke(Apply);
         };
     }
@@ -91,6 +93,25 @@ public static class ThemeService
         Add("Highlight", Mix(accent, Parse(theme.Surface), 0.42));
         Add("Danger", Parse(theme.Dark ? "#FF8A8A" : "#C81E1E"));
         Add("Scrim", Color.FromArgb(0x99, 0, 0, 0));
+
+        // Windows high contrast wins over every theme, so text stays readable for those who need it.
+        if (SystemParameters.HighContrast)
+        {
+            Add("Bg", SystemColors.WindowColor);
+            Add("Surface", SystemColors.WindowColor);
+            Add("SurfaceAlt", SystemColors.ControlColor);
+            Add("Fg", SystemColors.WindowTextColor);
+            Add("Muted", SystemColors.WindowTextColor);
+            Add("Line", SystemColors.WindowTextColor);
+            Add("Primary", SystemColors.HighlightColor);
+            Add("Accent", SystemColors.HighlightColor);
+            Add("OnPrimary", SystemColors.HighlightTextColor);
+            Add("Selected", SystemColors.ControlColor);
+            Add("Highlight", SystemColors.ControlColor);
+            Add("Danger", SystemColors.WindowTextColor);
+            foreach (var kind in Enum.GetNames(typeof(Core.ClipKind))) Add("Kind" + kind, SystemColors.WindowTextColor);
+            return colors;
+        }
 
         // One color per kind of content, used on row edges and icons.
         foreach (var (kind, dark, light) in new[]

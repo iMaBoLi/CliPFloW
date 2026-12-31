@@ -70,6 +70,16 @@ internal static class Ui
         return button;
     }
 
+    /// <summary>Shows the wait cursor while a slow operation runs.</summary>
+    public static T Busy<T>(Func<T> work)
+    {
+        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        try { return work(); }
+        finally { System.Windows.Input.Mouse.OverrideCursor = null; }
+    }
+
+    public static void Busy(Action work) => Busy(() => { work(); return true; });
+
     public static ContextMenu Menu() => new() { FlowDirection = System.Windows.FlowDirection.LeftToRight };
 
     public static void Entry(ContextMenu menu, string glyph, string title, Action click, string keys = "")
