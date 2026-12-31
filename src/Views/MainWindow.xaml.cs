@@ -103,8 +103,7 @@ public partial class MainWindow : ThemedWindow
     private Button AddHeaderButton(string glyph, string tooltip, Action click)
     {
         var button = Ui.Button(glyph, null, click, tooltip);
-        button.Width = 38;
-        button.Padding = new Thickness(0);
+        button.SetResourceReference(StyleProperty, "Ghost");
         HeaderButtons.Children.Add(button);
         return button;
     }
@@ -180,7 +179,11 @@ public partial class MainWindow : ThemedWindow
         ActionBar.Children.Clear();
         if (selected.Count > 0)
             foreach (var action in _actions.Where(a => a.CanRun?.Invoke(selected) ?? true))
-                ActionBar.Children.Add(Ui.Button(action.Glyph, action.Title, () => Run(action)));
+                {
+                var button = Ui.Button(action.Glyph, null, () => Run(action), action.Title);
+                button.SetResourceReference(StyleProperty, "Ghost");
+                ActionBar.Children.Add(button);
+            }
 
         var total = App.Db.Items.Count;
         Status.Text = $"{_results.Count} of {total} items" + (App.Settings.Paused ? "  |  Capture paused" : "");

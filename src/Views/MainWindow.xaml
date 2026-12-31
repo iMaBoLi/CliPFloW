@@ -34,7 +34,19 @@
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <DockPanel>
-                                <Button DockPanel.Dock="Right" Tag="copy" ToolTip="Copy" AutomationProperties.Name="Copy" Width="34" Padding="0" VerticalAlignment="Top">
+                                <Button DockPanel.Dock="Right" Tag="copy" ToolTip="Copy" AutomationProperties.Name="Copy" VerticalAlignment="Center">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                            <Setter Property="Visibility" Value="Hidden" />
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Width" Value="32" />
+                                            <Setter Property="Padding" Value="0" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
                                     <TextBlock Text="&#xE8C8;" Style="{DynamicResource Icon}" />
                                 </Button>
                                 <StackPanel DockPanel.Dock="Right" Margin="6,0" VerticalAlignment="Center">
@@ -64,7 +76,7 @@
                 <TextBlock x:Name="PreviewMeta" DockPanel.Dock="Top" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
                 <WrapPanel x:Name="ActionBar" DockPanel.Dock="Bottom" />
                 <Grid>
-                    <TextBox x:Name="PreviewText" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" />
+                    <TextBox x:Name="PreviewText" Background="Transparent" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" />
                     <ScrollViewer x:Name="PreviewImageHost" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                         <Image x:Name="PreviewImage" Stretch="Uniform" StretchDirection="DownOnly" />
                     </ScrollViewer>

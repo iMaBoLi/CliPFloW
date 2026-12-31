@@ -11,18 +11,18 @@ public static partial class ThemeService
         ("teal", "Teal"), ("blue", "Blue"), ("violet", "Violet"), ("rose", "Rose")
     };
 
-    private static readonly string[] PaletteKeys = { "Bg", "SurfaceAlt", "Surface", "Fg", "Line", "Primary", "OnPrimary", "Selected" };
+    private static readonly string[] PaletteKeys = { "Primary", "OnPrimary", "Selected" };
 
     private static ResourceDictionary? PaletteFor(string id, bool dark)
     {
         string[]? colors = (id, dark) switch
         {
-            ("blue", false) => new[] { "#F3F7FF", "#E6EDF8", "#FFFFFF", "#172554", "#CBD9F5", "#1D4ED8", "#FFFFFF", "#DBEAFE" },
-            ("blue", true) => new[] { "#0D1526", "#1F2D49", "#16223A", "#EAF1FF", "#2E4066", "#60A5FA", "#061A3A", "#1E3A6E" },
-            ("violet", false) => new[] { "#F8F5FF", "#EEE9F8", "#FFFFFF", "#2E1065", "#DDD3F5", "#6D28D9", "#FFFFFF", "#EDE9FE" },
-            ("violet", true) => new[] { "#141022", "#2A2343", "#1E1934", "#F1ECFF", "#3D3361", "#A78BFA", "#1E0A45", "#3B2A72" },
-            ("rose", false) => new[] { "#FFF5F6", "#F8E9EC", "#FFFFFF", "#4C0519", "#F5CDD5", "#BE123C", "#FFFFFF", "#FFE4E6" },
-            ("rose", true) => new[] { "#1F0F13", "#3D2028", "#2C171D", "#FFEDEF", "#5A2E39", "#FB7185", "#3B0612", "#6B1D30" },
+            ("blue", false) => new[] { "#1D4ED8", "#FFFFFF", "#DBEAFE" },
+            ("blue", true) => new[] { "#60A5FA", "#061A3A", "#1E3A6E" },
+            ("violet", false) => new[] { "#6D28D9", "#FFFFFF", "#EDE9FE" },
+            ("violet", true) => new[] { "#A78BFA", "#1E0A45", "#3B2A72" },
+            ("rose", false) => new[] { "#BE123C", "#FFFFFF", "#FFE4E6" },
+            ("rose", true) => new[] { "#FB7185", "#3B0612", "#6B1D30" },
             _ => null
         };
         if (colors == null) return null;
