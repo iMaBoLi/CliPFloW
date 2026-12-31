@@ -16,6 +16,7 @@ public sealed class AppSettings
     public bool Encrypt { get; set; }
     public bool ShowToast { get; set; } = true;
     public bool CloseToTray { get; set; } = true;
+    public bool ReplaceWinV { get; set; } = true;
     public bool StartWithWindows { get; set; }
     public List<string> ExcludedApps { get; set; } = new() { "keepass", "keepassxc", "1password", "bitwarden", "lastpass", "dashlane", "enpass" };
     public List<string> Categories { get; set; } = new();

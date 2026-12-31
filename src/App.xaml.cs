@@ -52,6 +52,7 @@ public partial class App : System.Windows.Application
     {
         Monitor?.Dispose();
         Hotkeys?.Dispose();
+        _winV?.Dispose();
         Tray?.Dispose();
         // [exit]
         if (Db != null)

@@ -56,6 +56,14 @@ internal static class Native
         return ClientToScreen(info.Caret, ref point) ? (point.X, point.Y, point.Y + info.CaretRect.Bottom - info.CaretRect.Top) : null;
     }
 
+    public static void Tap(int key)
+    {
+        var down = new Input { Type = 1, Data = new InputUnion { Keyboard = new KeyboardInput { Key = (ushort)key } } };
+        var up = down;
+        up.Data.Keyboard.Flags = 2;
+        SendInput(2, new[] { down, up }, Marshal.SizeOf<Input>());
+    }
+
     public static string ProcessName(IntPtr window)
     {
         if (window == IntPtr.Zero) return "";

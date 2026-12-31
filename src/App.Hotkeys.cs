@@ -10,8 +10,17 @@ public partial class App
     {
         Hotkeys = new HotkeyService();
         Hotkeys.Pressed += OnHotkey;
+        ApplyWinV();
         var failed = Hotkeys.Register();
         if (failed.Count > 0) Log(new InvalidOperationException("Hotkeys in use: " + string.Join(", ", failed)));
+    }
+
+    private WinVHook? _winV;
+
+    public void ApplyWinV()
+    {
+        _winV?.Dispose();
+        _winV = Settings.ReplaceWinV ? new WinVHook(() => ShowPanel(Native.GetForegroundWindow())) : null;
     }
 
     private async void OnHotkey(string id)

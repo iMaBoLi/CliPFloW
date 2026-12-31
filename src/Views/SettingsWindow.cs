@@ -34,6 +34,7 @@ public sealed partial class SettingsWindow : ThemedWindow
         var palette = Choice(general, "Accent color", ThemeService.Palettes.Select(p => p.Name).ToArray(), Array.FindIndex(ThemeService.Palettes, p => p.Id == _settings.Palette));
         _apply.Add(() => _settings.Palette = ThemeService.Palettes[palette.SelectedIndex].Id);
         _apply.Add(() => { _settings.Theme = new[] { "system", "light", "dark" }[theme.SelectedIndex]; ThemeService.Apply(_settings.Theme); });
+        Check(general, "Open with Win+V instead of the Windows clipboard", _settings.ReplaceWinV, v => { _settings.ReplaceWinV = v; App.Current.ApplyWinV(); });
         Check(general, "Start with Windows", _settings.StartWithWindows, v => { _settings.StartWithWindows = v; StartupService.Set(v); });
         Check(general, "Keep running in the system tray when closed", _settings.CloseToTray, v => _settings.CloseToTray = v);
         Check(general, "Notify when a new item is saved", _settings.ShowToast, v => _settings.ShowToast = v);
