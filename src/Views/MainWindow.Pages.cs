@@ -19,12 +19,15 @@ public sealed partial class MainWindow
 
     public void Go(string id)
     {
-        // Pages not rebuilt yet still open in their own window.
-        if (id == "snippets") { new TemplatesWindow().Show(); return; }
-        if (id == "lab") { new TextToolsWindow("").Show(); return; }
-        if (id == "insights") { new StatsWindow().Show(); return; }
-        if (id == "settings") { SettingsWindow.Open(); return; }
-        if (!_pages.TryGetValue(id, out var page)) _pages[id] = page = _library;
+        if (!_pages.TryGetValue(id, out var page))
+            _pages[id] = page = id switch
+            {
+                "snippets" => new SnippetsPage(this),
+                "lab" => new LabPage(this),
+                "insights" => new InsightsPage(this),
+                "settings" => new SettingsPage(this),
+                _ => _library
+            };
         if (page != _page)
         {
             _page = page;
@@ -37,7 +40,13 @@ public sealed partial class MainWindow
         BuildSidebar();
     }
 
-    internal void OpenInLab(string text) => new TextToolsWindow(text).Show();
+    internal void OpenInLab(string text)
+    {
+        Go("lab");
+        ((LabPage)_pages["lab"]).Load(text);
+    }
+
+    internal void InvalidateLibrary() => _library.Invalidate();
 
     internal void NewSnippet(string text)
     {

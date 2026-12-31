@@ -83,6 +83,12 @@ public partial class App : System.Windows.Application
         _main.Activate();
     }
 
+    public void ShowPage(string id)
+    {
+        ShowMain();
+        _main!.Go(id);
+    }
+
     private static string LogDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ClipFlow");
 

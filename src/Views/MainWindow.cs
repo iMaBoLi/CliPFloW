@@ -107,6 +107,7 @@ public sealed partial class MainWindow : ThemedWindow
         IsVisibleChanged += (_, _) => DrawPause();
         Activated += (_, _) => DrawPause();
         DrawPause();
+        _drawPause = DrawPause;
         WindowChrome.SetIsHitTestVisibleInChrome(pause, true);
         bar.Docked(pause, Dock.Right);
 
@@ -166,6 +167,10 @@ public sealed partial class MainWindow : ThemedWindow
         App.Settings.SidebarCollapsed = !App.Settings.SidebarCollapsed;
         ApplySidebarWidth();
     }
+
+    private Action _drawPause = () => { };
+
+    internal void RefreshPause() => _drawPause();
 
     private bool _sidebarQueued;
 
@@ -277,6 +282,7 @@ public sealed partial class MainWindow : ThemedWindow
         else if (e.Key == Key.Escape)
         {
             if (_search.Text.Length > 0) _search.Clear();
+            else if (_pageId != "library") Go("library");
             else Close();
         }
         else if (_page?.Key(e) != true) return;

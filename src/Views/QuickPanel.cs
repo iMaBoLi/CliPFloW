@@ -73,7 +73,7 @@ public sealed partial class QuickPanel : ThemedWindow
 
         var tools = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         tools.Children.Add(Ghost("\uE81C", "Open the full history", () => { Hide(); App.Current.ShowMain(); }));
-        tools.Children.Add(Ghost("\uE713", "Settings", () => { Hide(); SettingsWindow.Open(); }));
+        tools.Children.Add(Ghost("\uE713", "Settings", () => { Hide(); App.Current.ShowPage("settings"); }));
         tools.Children.Add(Ghost("\uE711", "Close (Esc)", Hide));
 
         var header = new Grid { Background = Brushes.Transparent, Margin = new Thickness(4, 0, 0, 10) };

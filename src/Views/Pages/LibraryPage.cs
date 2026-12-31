@@ -50,6 +50,9 @@ internal sealed partial class LibraryPage : Page
 
     public string CurrentView => _view;
 
+    /// <summary>Redraw on the next visit, after a display setting changed.</summary>
+    public void Invalidate() => _dirty = true;
+
     public void Search(string query)
     {
         _query = query;

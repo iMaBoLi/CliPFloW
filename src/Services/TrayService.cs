@@ -21,8 +21,8 @@ public sealed class TrayService : IDisposable
         Add("Quick panel", () => App.Current.ShowPanel(ForegroundTracker.LastExternal));
         Add("History", App.Current.ShowMain);
         _pause = Add("Pause capture", App.Current.TogglePause);
-        Add("Templates", () => new Views.TemplatesWindow().Show());
-        Add("Settings", Views.SettingsWindow.Open);
+        Add("Snippets", () => App.Current.ShowPage("snippets"));
+        Add("Settings", () => App.Current.ShowPage("settings"));
         _menu.Items.Add(new WinForms.ToolStripSeparator());
         Add("Exit", System.Windows.Application.Current.Shutdown);
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) App.Current.ShowMain(); };
