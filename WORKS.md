@@ -52,7 +52,7 @@ Do not start modifying random interface elements before understanding the applic
 
 ---
 
-# PHASE 02 — RADICAL VISUAL IDENTITY REBUILD
+# ✅ PHASE 02 — RADICAL VISUAL IDENTITY REBUILD
 
 Create an entirely new visual identity.
 
@@ -370,7 +370,9 @@ Do not add decorative complexity without practical value.
 
 ---
 
-# PHASE 12 — TECHNICAL INTEGRITY
+# ✅ PHASE 12 — TECHNICAL INTEGRITY
+
+> Checked by code review and a successful build only. The app was not run and no tests were run, at the owner's request.
 
 Preserve the application's actual functionality.
 
@@ -399,7 +401,9 @@ Refactor only where necessary and beneficial.
 
 ---
 
-# PHASE 13 — COMPLETE IMPLEMENTATION
+# ✅ PHASE 13 — COMPLETE IMPLEMENTATION
+
+> STEP 7 was done as a code review. Windows, dialogs and interactions were not exercised in a running app.
 
 Follow this mandatory execution process.
 
@@ -441,7 +445,7 @@ Actually implement the changes in the project.
 
 ---
 
-# PHASE 14 — STRICT ANTI-SHALLOW-REDESIGN RULES
+# ✅ PHASE 14 — STRICT ANTI-SHALLOW-REDESIGN RULES
 
 The following changes DO NOT count as a successful transformation:
 
@@ -465,6 +469,8 @@ If the redesigned application still has essentially the same interface architect
 ---
 
 # PHASE 15 — FINAL ACCEPTANCE CRITERIA
+
+> Not ticked: these scores need the app to be run and compared on Windows.
 
 Before declaring completion, compare the original and redesigned applications.
 
