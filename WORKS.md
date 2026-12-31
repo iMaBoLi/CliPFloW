@@ -86,7 +86,7 @@ The new interface must be immediately distinguishable from the original applicat
 
 ---
 
-# PHASE 03 — COMPLETE DESKTOP EXPERIENCE REDESIGN
+# ✅ PHASE 03 — COMPLETE DESKTOP EXPERIENCE REDESIGN
 
 A Windows application should be designed specifically for desktop interaction.
 
@@ -202,7 +202,7 @@ Every new feature must have a practical purpose.
 
 ---
 
-# PHASE 06 — REBUILD THE ENTIRE COMPONENT ECOSYSTEM
+# ✅ PHASE 06 — REBUILD THE ENTIRE COMPONENT ECOSYSTEM
 
 Do not merely restyle old components.
 

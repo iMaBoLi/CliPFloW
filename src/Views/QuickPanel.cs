@@ -9,33 +9,48 @@ using KeyEventArgs = System.Windows.Input.KeyEventArgs;
 using Orientation = System.Windows.Controls.Orientation;
 using HorizontalAlignment = System.Windows.HorizontalAlignment;
 using Brush = System.Windows.Media.Brush;
-using Color = System.Windows.Media.Color;
-using ColorConverter = System.Windows.Media.ColorConverter;
 using Brushes = System.Windows.Media.Brushes;
 
 namespace ClipFlow.Views;
 
-/// <summary>The panel next to the text cursor: history cards, emoji and symbols.</summary>
+/// <summary>The panel next to the text cursor: a type rail, the history, emoji and symbols.</summary>
 public sealed partial class QuickPanel : ThemedWindow
 {
     private const int Page = 60;
 
+    /// <summary>The rail. A null filter marks a picker page instead of a history view.</summary>
+    private static readonly (string Name, string Glyph, Func<ClipItem, bool>? Match)[] Tabs =
+    {
+        ("All", "\uE81C", _ => true),
+        ("Pinned", "\uE718", i => i.Pinned),
+        ("Text", "\uE8D2", i => i.Kind is ClipKind.Text or ClipKind.Email or ClipKind.Phone),
+        ("Links", "\uE71B", i => i.Kind == ClipKind.Link),
+        ("Code", "\uE943", i => i.Kind == ClipKind.Code),
+        ("Images", "\uE91B", i => i.Kind == ClipKind.Image),
+        ("Files", "\uE8A5", i => i.Kind == ClipKind.File),
+        ("Emoji", "\uE76E", null),
+        ("Symbols", "\uE8EF", null),
+    };
+    private const int EmojiTab = 7;
+
     private readonly TextBox _search = new() { FontSize = 15, Padding = new Thickness(36, 9, 12, 9) };
     private readonly ListBox _list = new() { BorderThickness = new Thickness(0), Background = Brushes.Transparent, SelectionMode = SelectionMode.Extended };
     private readonly Grid _body = new();
-    private readonly Border _frame = new() { CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(1.5), Margin = new Thickness(16) };
-    private readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal };
-    private readonly WrapPanel _actions = new() { HorizontalAlignment = HorizontalAlignment.Center };
+    private readonly Border _frame = new() { CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), Margin = new Thickness(16) };
+    private readonly StackPanel _tabs = new();
+    private readonly WrapPanel _actions = new();
     private readonly TextBlock _hint = Ui.Text("", 11, "Muted");
     private IntPtr _target;
     private int _tab, _cursor, _anchor, _limit = Page;
     private bool _closing;
 
+    private bool History => Tabs[_tab].Match != null;
+
     public QuickPanel()
     {
         Title = "ClipFlow";
-        Width = 472;
-        Height = 620;
+        Width = 692;
+        Height = 540;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         AllowsTransparency = true;
@@ -65,46 +80,39 @@ public sealed partial class QuickPanel : ThemedWindow
 
     private UIElement Build()
     {
-        var brand = new StackPanel { Orientation = Orientation.Horizontal };
-        brand.Children.Add(Logo.Create(24));
-        var name = Ui.Text("ClipFlow", 17, "Fg", true);
-        name.Margin = new Thickness(10, 0, 0, 0);
-        brand.Children.Add(name);
-
-        var tools = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        tools.Children.Add(Ghost("\uE81C", "Open the full history", () => { Hide(); App.Current.ShowMain(); }));
+        var tools = new StackPanel { Orientation = Orientation.Horizontal };
+        tools.Children.Add(Ghost("\uE8A7", "Open the full window", () => { Hide(); App.Current.ShowMain(); }));
         tools.Children.Add(Ghost("\uE713", "Settings", () => { Hide(); App.Current.ShowPage("settings"); }));
         tools.Children.Add(Ghost("\uE711", "Close (Esc)", Hide));
 
-        var header = new Grid { Background = Brushes.Transparent, Margin = new Thickness(4, 0, 0, 10) };
-        header.Children.Add(brand);
-        header.Children.Add(tools);
-        header.MouseLeftButtonDown += (_, _) => DragMove();
-
-        var search = new Grid();
+        var search = new Grid { Margin = new Thickness(0, 0, 6, 0) };
         search.Children.Add(_search);
-        var glass = Ui.Icon("\uE721", 14);
-        glass.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+        var glass = Ui.Icon("\uE721", 14, "Muted");
         glass.HorizontalAlignment = HorizontalAlignment.Left;
         glass.Margin = new Thickness(13, 0, 0, 0);
         glass.IsHitTestVisible = false;
         search.Children.Add(glass);
 
-        _tabs.Margin = new Thickness(0, 10, 0, 8);
-        _body.Children.Add(_list);
-        _hint.HorizontalAlignment = HorizontalAlignment.Center;
-        _hint.Margin = new Thickness(0, 4, 0, 0);
+        // The top row doubles as the handle for moving the panel.
+        var header = new DockPanel { Background = Brushes.Transparent, Margin = new Thickness(0, 0, 0, 8) };
+        var logo = Logo.Create(22);
+        logo.Margin = new Thickness(6, 0, 14, 0);
+        header.Docked(logo, Dock.Left);
+        header.Docked(tools, Dock.Right);
+        header.Children.Add(search);
+        header.MouseLeftButtonDown += (_, _) => DragMove();
 
-        var layout = new DockPanel { Margin = new Thickness(14) };
-        foreach (var top in new UIElement[] { header, search, _tabs })
-        {
-            DockPanel.SetDock(top, Dock.Top);
-            layout.Children.Add(top);
-        }
-        DockPanel.SetDock(_hint, Dock.Bottom);
-        DockPanel.SetDock(_actions, Dock.Bottom);
-        layout.Children.Add(_hint);
-        layout.Children.Add(_actions);
+        _body.Children.Add(_list);
+        _actions.Margin = new Thickness(0, 6, 0, 0);
+        _hint.Margin = new Thickness(3, 4, 0, 0);
+        var rail = new Border { Child = _tabs, Width = 112, BorderThickness = new Thickness(0, 0, 1, 0), Padding = new Thickness(0, 0, 6, 0), Margin = new Thickness(0, 0, 8, 0) };
+        rail.SetResourceReference(Border.BorderBrushProperty, "Line");
+
+        var layout = new DockPanel { Margin = new Thickness(12) };
+        layout.Docked(header, Dock.Top);
+        layout.Docked(_hint, Dock.Bottom);
+        layout.Docked(_actions, Dock.Bottom);
+        layout.Docked(rail, Dock.Left);
         layout.Children.Add(_body);
         _frame.Child = layout;
 
@@ -149,14 +157,20 @@ public sealed partial class QuickPanel : ThemedWindow
     private void ShowTab(int tab)
     {
         _tab = tab;
+        _limit = Page;
         _tabs.Children.Clear();
-        string[] names = { "Clipboard", "Emoji", "Symbols" };
-        for (var n = 0; n < names.Length; n++)
+        for (var n = 0; n < Tabs.Length; n++)
         {
             var index = n;
-            var button = new Button { Content = names[n], Focusable = false, Margin = new Thickness(0, 0, 6, 0), MinHeight = 30, Padding = new Thickness(14, 4, 14, 4) };
-            if (n == tab) button.SetResourceReference(StyleProperty, "AccentButton");
-            button.Click += (_, _) => { _search.Text = ""; ShowTab(index); _search.Focus(); };
+            if (n == EmojiTab)
+            {
+                var line = new Border { Height = 1, Margin = new Thickness(6, 6, 6, 6) };
+                line.SetResourceReference(Border.BackgroundProperty, "Line");
+                _tabs.Children.Add(line);
+            }
+            var button = Ui.Row(Tabs[n].Glyph, Tabs[n].Name, "", () => { _search.Text = ""; ShowTab(index); _search.Focus(); }, n == tab ? "Primary" : "Muted");
+            button.Focusable = false;
+            if (n == tab) button.SetResourceReference(BackgroundProperty, "Selected");
             _tabs.Children.Add(button);
         }
         Fill();
@@ -165,20 +179,22 @@ public sealed partial class QuickPanel : ThemedWindow
     private void Fill(long keep = 0)
     {
         while (_body.Children.Count > 1) _body.Children.RemoveAt(1);
-        _list.Visibility = _tab == 0 ? Visibility.Visible : Visibility.Collapsed;
-        _hint.Text = _tab == 0
-            ? "Enter paste    1-9 quick paste    Ctrl+click merge    Tab emoji"
-            : "Click to paste    Type to search    Tab next page";
-        if (_tab != 0)
+        _overlay = null;
+        _confirm = null;
+        _list.Visibility = History ? Visibility.Visible : Visibility.Collapsed;
+        _hint.Text = History
+            ? "Enter paste    Shift+Enter plain    1-9 quick paste    Ctrl+click merge    Tab next view"
+            : "Click to paste    Type to search    Tab next view";
+        if (!History)
         {
             _actions.Children.Clear();
-            _body.Children.Add(_tab == 1 ? EmojiPage() : SymbolPage());
+            _body.Children.Add(_tab == EmojiTab ? EmojiPage() : SymbolPage());
             return;
         }
 
         _list.Items.Clear();
         var number = 1;
-        foreach (var item in PanelLogic.Search(App.Db.Items, _search.Text).Take(_limit))
+        foreach (var item in PanelLogic.Search(App.Db.Items, _search.Text).Where(Tabs[_tab].Match!).Take(_limit))
         {
             var row = new ListBoxItem { Content = Card(item, number++), Tag = item };
             _list.Items.Add(row);
@@ -190,87 +206,36 @@ public sealed partial class QuickPanel : ThemedWindow
         ShowActions();
     }
 
-    private UIElement Empty()
-    {
-        var panel = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
-        var logo = Logo.Create(64);
-        logo.Opacity = 0.7;
-        panel.Children.Add(logo);
-        var text = Ui.Text(_search.Text.Length == 0 ? "Copy something and it shows up here." : "No match. Try fewer letters.", 13, "Muted");
-        text.Margin = new Thickness(0, 14, 0, 0);
-        panel.Children.Add(text);
-        return panel;
-    }
-
-    private static Brush Tile(string from, string to) =>
-        new LinearGradientBrush((Color)ColorConverter.ConvertFromString(from), (Color)ColorConverter.ConvertFromString(to), 45);
-
-    private static FrameworkElement Thumb(ClipItem item)
-    {
-        var tile = new Border { Width = 42, Height = 42, CornerRadius = new CornerRadius(11), Margin = new Thickness(0, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center };
-        if (item.Kind == ClipKind.Image && PasteService.LoadImage(item, 96) is { } image)
-            tile.Background = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
-        else if (PanelLogic.ColorOf(item.Text) is { } color)
-        {
-            tile.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
-            tile.BorderThickness = new Thickness(1);
-            tile.SetResourceReference(Border.BorderBrushProperty, "Muted");
-        }
-        else
-        {
-            tile.Background = item.Kind switch
-            {
-                ClipKind.Link => Tile("#2563EB", "#22D3EE"),
-                ClipKind.Code => Tile("#059669", "#34D399"),
-                ClipKind.Email => Tile("#DB2777", "#F472B6"),
-                ClipKind.Phone => Tile("#D97706", "#FBBF24"),
-                ClipKind.File => Tile("#EA580C", "#FB7185"),
-                _ => Tile("#7C3AED", "#A78BFA")
-            };
-            var icon = Ui.Icon(ItemView.GlyphFor(item.Kind), 17);
-            icon.Foreground = Brushes.White;
-            tile.Child = icon;
-        }
-        return tile;
-    }
-
-    private static string Ago(DateTime date)
-    {
-        var age = DateTime.Now - date;
-        return age.TotalMinutes < 1 ? "now" : age.TotalHours < 1 ? $"{(int)age.TotalMinutes} min ago"
-            : age.TotalDays < 1 ? $"{(int)age.TotalHours} h ago" : ItemView.Stamp(date);
-    }
+    private UIElement Empty() => _search.Text.Length > 0
+        ? Ui.Empty("\uE721", "Nothing matches", "Try fewer letters or another view.")
+        : Ui.Empty(Tabs[_tab].Glyph, "Nothing here yet", "Copy something and it shows up here.");
 
     private static UIElement Card(ClipItem item, int number)
     {
-        var row = new DockPanel();
-        var thumb = Thumb(item);
-        DockPanel.SetDock(thumb, Dock.Left);
-        row.Children.Add(thumb);
+        var row = new DockPanel { MinHeight = 40 };
+        var spine = new Border { Width = 3, CornerRadius = new CornerRadius(2), Margin = new Thickness(0, 4, 8, 4) };
+        spine.SetResourceReference(Border.BackgroundProperty, "Kind" + item.Kind);
+        row.Docked(spine, Dock.Left);
+        var thumb = Pages.RowView.Tile(item, 34);
+        thumb.Margin = new Thickness(0, 0, 10, 0);
+        row.Docked(thumb, Dock.Left);
 
-        var side = new StackPanel { Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        var side = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        if (item.Pinned) side.Children.Add(Ui.Icon("\uE840", 12, "Primary"));
         if (number <= 9)
         {
-            var key = new Border { CornerRadius = new CornerRadius(5), MinWidth = 20, Padding = new Thickness(5, 1, 5, 1), Child = Ui.Text(number.ToString(), 11, "Muted") };
+            var key = new Border { CornerRadius = new CornerRadius(5), MinWidth = 20, Padding = new Thickness(5, 1, 5, 1), Margin = new Thickness(8, 0, 0, 0), Child = Ui.Text(number.ToString(), 11, "Muted") };
             key.SetResourceReference(Border.BackgroundProperty, "SurfaceAlt");
             side.Children.Add(key);
         }
-        if (item.Pinned)
-        {
-            var pin = Ui.Icon("\uE840", 13);
-            pin.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
-            pin.Margin = new Thickness(0, 4, 0, 0);
-            side.Children.Add(pin);
-        }
-        DockPanel.SetDock(side, Dock.Right);
-        row.Children.Add(side);
+        row.Docked(side, Dock.Right);
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var preview = new TextBlock { Text = item.Preview, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 38, FontSize = 13.5 };
+        var preview = new TextBlock { Text = item.Preview.ReplaceLineEndings(" "), TextTrimming = TextTrimming.CharacterEllipsis, FontSize = 13.5 };
         if (item.Kind == ClipKind.Code) preview.SetResourceReference(TextBlock.FontFamilyProperty, "CodeFont");
         text.Children.Add(preview);
-        var meta = Ui.Text(string.Join("   ", new[] { Ago(item.CreatedAt), item.SourceApp }.Where(s => s.Length > 0)), 11, "Muted");
-        meta.Margin = new Thickness(0, 3, 0, 0);
+        var meta = Ui.Text(string.Join("   ", new[] { ItemView.Ago(item.CreatedAt), item.SourceApp }.Where(s => s.Length > 0)), 11, "Muted");
+        meta.Margin = new Thickness(0, 2, 0, 0);
         text.Children.Add(meta);
         row.Children.Add(text);
         return row;
@@ -294,17 +259,17 @@ public sealed partial class QuickPanel : ThemedWindow
     {
         _actions.Children.Clear();
         var marked = Marked;
-        if (_tab != 0 || marked.Count == 0) return;
+        if (!History || marked.Count == 0) return;
         void Add(string glyph, string label, string tooltip, Action click)
         {
-            var button = Ui.Button(glyph, label, click, tooltip, label.StartsWith("Paste"));
+            var button = Ui.Button(glyph, label, click, tooltip, label.StartsWith("Paste"), label.StartsWith("Paste") ? null : "Ghost");
             button.Focusable = false;
-            button.Padding = new Thickness(10, 5, 10, 5);
+            button.Padding = new Thickness(10, 4, 10, 4);
             _actions.Children.Add(button);
         }
         var one = marked.Count == 1 ? marked[0] : null;
         var textual = marked.All(i => i.Kind is not (ClipKind.Image or ClipKind.File));
-        Add("\uE77F", marked.Count > 1 ? $"Paste {marked.Count}" : "Paste", "Paste (Enter)", async () => await PasteSelectionAsync(false));
+        Add("\uE77F", marked.Count > 1 ? $"Paste {marked.Count}" : "Paste  Enter", "Paste (Enter)", async () => await PasteSelectionAsync(false));
         if (one != null)
         {
             Add("\uE8C8", "Copy", "Copy without pasting (Ctrl+C)", () => { PasteService.Copy(one); Hide(); Toast.Show("Copied"); });
@@ -368,8 +333,8 @@ public sealed partial class QuickPanel : ThemedWindow
         var control = Keyboard.Modifiers == ModifierKeys.Control;
         if (_overlay != null) { OverlayKey(e); return; }
         if (key == Key.Escape) Hide();
-        else if (key == Key.Tab) { _search.Text = ""; ShowTab((_tab + (Keyboard.Modifiers == ModifierKeys.Shift ? 2 : 1)) % 3); }
-        else if (_tab != 0) return;
+        else if (key == Key.Tab) { _search.Text = ""; ShowTab((_tab + (Keyboard.Modifiers == ModifierKeys.Shift ? Tabs.Length - 1 : 1)) % Tabs.Length); e.Handled = true; }
+        else if (!History) return;
         else if (key is Key.Down or Key.Up) Move(key == Key.Down ? 1 : -1, Keyboard.Modifiers == ModifierKeys.Shift);
         else if (key == Key.Enter) { e.Handled = true; await PasteSelectionAsync(Keyboard.Modifiers == ModifierKeys.Shift); return; }
         // Plain digits paste while nothing is typed; with text in the box they are part of the search.
